@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le surfeur du Web</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: classe de seconde, ludique mais clair, consignes courtes
+   IDEA: un plateau de jeu de société : des pages-cartes, des flèches, un pion, un dé
+   PICTURE: le graphe du Web, grand, avec le pion qui se déplace au lancer de dé
+   COLOUR and TYPE: blanc, encre bleu nuit, liens sarcelle, pion corail ; Lexend
+   LAYOUT: onglets d'étapes ; plateau à gauche, dé + tableau + questions à droite ; empilé sur petit écran */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1720);--card:light-dark(#f3f6f8,#17222d);--ink:light-dark(#14213d,#e8eef4);--soft:light-dark(#5b6b7e,#9fb0c2);--line:light-dark(#d5dde5,#2a3948);--link:light-dark(#0a7d7a,#3cc3bd);--hot:#ff5a36;--hot2:light-dark(#fff0eb,#3a1f18);--gold:light-dark(#f4b400,#f4c430)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip}
+header{padding:20px max(4vw,16px) 0;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+h1 small{display:block;font-size:16px;font-weight:400;color:var(--soft);margin-top:6px}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav a{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
+nav a b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--card);font-size:14px}
+nav a[aria-current=page]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+nav a[aria-current=page] b{background:var(--hot);color:#fff}
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;padding:20px max(4vw,16px) 40px;max-width:1300px;margin:auto}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.board{background:var(--card);border-radius:20px;padding:12px;align-self:start;position:sticky;top:12px}
+@media(max-width:860px){.board{position:static}}
+.board svg{width:100%;height:auto;display:block;touch-action:manipulation}
+.intro{margin:4px 6px 10px;font-size:16px}
+.intro strong{color:var(--hot)}
+.pcard rect.box{fill:var(--bg);stroke:var(--ink);stroke-width:2.5}
+.pcard rect.bar{fill:var(--ink)}
+.pcard .t{font:800 20px Lexend,sans-serif;fill:var(--ink)}
+.pcard .f{font:600 14px Lexend,sans-serif;fill:var(--soft)}
+.pcard .heat{fill:var(--hot);opacity:.18}
+.pcard.you rect.box{stroke:var(--hot);stroke-dasharray:7 5}
+.pcard{cursor:pointer}
+.edge{fill:none;stroke:var(--link);stroke-width:3}
+.edge.on{stroke:var(--hot);stroke-width:5}
+.lab rect{fill:var(--bg);stroke:var(--link);stroke-width:1.5}
+.lab text{font:600 12px Lexend,sans-serif;fill:var(--link)}
+.side{display:flex;flex-direction:column;gap:16px}
+.panel{border:2px solid var(--line);border-radius:18px;padding:16px}
+.panel h2{font-size:19px;margin:0 0 10px;line-height:1.2}
+.dicebox{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.die{width:72px;height:72px;border-radius:16px;background:var(--bg);border:3px solid var(--ink);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:9px;flex:none}
+.die i{width:13px;height:13px;border-radius:50%;background:var(--ink);place-self:center;visibility:hidden}
+.die i.v{visibility:visible}
+.die.tp{border-color:var(--hot)}.die.tp i{background:var(--hot)}
+.die.roll{animation:roll .35s ease}
+@keyframes roll{50%{transform:rotate(20deg) scale(1.1)}}
+@media(prefers-reduced-motion:reduce){.die.roll{animation:none}}
+.msg{flex:1 1 180px;font-size:15px}
+.msg b{color:var(--hot)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{font:600 16px Lexend,sans-serif;min-height:46px;padding:8px 16px;border-radius:12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.main{background:var(--hot);border-color:var(--hot);color:#fff}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.4}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-weight:600;color:var(--soft);text-align:left;font-size:13px;padding:4px 6px}
+td{padding:7px 6px;border-top:1px solid var(--line)}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.meter{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.meter span{display:block;height:100%;background:var(--hot);border-radius:6px;transition:width .3s}
+.meter.g span{background:var(--link)}
+.tot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:14px;color:var(--soft)}
+.tg{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:15px}
+.ql{margin:0;padding-left:22px}.ql li{margin:6px 0}
+.rule{background:var(--hot2);border-radius:12px;padding:10px 14px;font-size:15px;margin:0 0 12px}
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+.log{font-size:13px;color:var(--soft);margin-top:8px;min-height:20px}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.score{font-size:clamp(32px,6vw,44px);font-weight:800;color:var(--hot);line-height:1}
+</style>
+</head>
+<body>
+<header>
+  <h1>Le surfeur du Web<small>Comment Google décide quelles pages sont importantes (PageRank)</small></h1>
+  <nav id="nav" aria-label="Étapes"></nav>
+</header>
+<main>
+  <section class="board">
+    <p class="intro" id="intro"></p>
+    <svg id="svg" viewBox="0 0 640 430" role="img" aria-label="Graphe des pages et des liens">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
+      </defs>
+      <g id="gE"></g><g id="gL"></g><g id="gP"></g>
+      <g id="tok"><circle r="16" fill="var(--hot)" stroke="var(--bg)" stroke-width="4"/><circle r="5" cy="-3" fill="#fff"/><path d="M-7 8a7 6 0 0 1 14 0" fill="#fff"/></g>
+    </svg>
+  </section>
+  <section class="side">
+    <div class="panel">
+      <h2>Lancer le dé</h2>
+      <div class="dicebox"><div class="die" id="d1"></div><div class="die tp" id="d2" hidden></div><p class="msg" id="msg"></p></div>
+      <div class="btns">
+        <button class="main" id="b1">Lancer le dé</button>
+        <button id="bauto" aria-pressed="false">Lecture auto</button>
+        <button id="b10">+10</button><button id="b100">+100</button><button id="b1000">+1000</button>
+        <button id="brst">Remettre à zéro</button>
+      </div>
+      <div class="tg" id="tpwrap" hidden><button id="btp" aria-pressed="false">Téléportation : désactivée</button></div>
+      <div class="log" id="log"></div>
+    </div>
+    <div class="panel" id="linkpanel" hidden>
+      <h2>Qui met un lien vers ton site E ?</h2>
+      <div class="links" id="links"></div>
+      <div class="tot"><span>Score PageRank de E</span><span id="erank"></span></div>
+      <div class="score" id="escore"></div>
+    </div>
+    <div class="panel">
+      <h2>Visites du surfeur</h2>
+      <table><thead><tr><th>Page</th><th class="n">Visites</th><th class="n">Fréquence</th><th style="width:34%"></th></tr></thead><tbody id="tb"></tbody></table>
+      <div class="tot"><span id="tot"></span><span id="pos"></span></div>
+      <div class="tg"><button id="bex" aria-pressed="false">Révéler le calcul de Google</button></div>
+    </div>
+    <div class="panel">
+      <h2>Questions</h2>
+      <p class="rule" id="rule"></p>
+      <ol class="ql" id="ql"></ol>
+      <details id="ret"><summary>À retenir</summary><p id="retxt"></p></details>
+    </div>
+  </section>
+</main>
+<script>
+{
+const STEPS=[
+ {id:'etape-1',name:'Le surfeur au hasard',d:1,tpToggle:false,start:'1',
+  intro:'Chaque carte est une <strong>page Web</strong>, chaque flèche un <strong>lien</strong>. C’est le graphe de l’exercice « Le surf au hasard ». Touche une page pour y poser le surfeur.',
+  rule:'Le surfeur lance le dé et suit le lien qui porte ce numéro. On compte une visite à chaque arrivée sur une page.',
+  pages:[['1',150,95],['2',490,95],['3',150,335],['4',490,335]],
+  links:[['1','2'],['2','1'],['1','3'],['2','3'],['3','2'],['4','2']],
+  q:['Lance le dé 10 fois, un par un. Note le chemin suivi par le surfeur.','Pourquoi la page 4 n’est-elle jamais visitée (sauf si on y part) ?','Fais +1000. Quelle page est la plus visitée ? Explique avec les flèches.','Remets à zéro et refais +1000. Les fréquences sont-elles exactement les mêmes ? Presque les mêmes ?','Révèle le calcul de Google et compare avec tes fréquences.'],
+  ret:'Une page est importante si le surfeur y passe souvent, c’est-à-dire si beaucoup de liens mènent à elle. Plus on fait de déplacements, plus les fréquences se stabilisent : c’est ce score que Google appelle le PageRank.'},
+ {id:'etape-2',name:'Le piège',d:1,tpToggle:true,start:'A',
+  intro:'Un nouveau petit Web. Pose le surfeur sur la page <strong>A</strong> et observe bien où il finit.',
+  rule:'Téléportation : on lance d’abord un dé rouge. S’il fait 6, le surfeur saute sur une page tirée au hasard (2e lancer). Sinon, il suit un lien comme avant.',
+  pages:[['A',120,100],['B',120,330],['C',340,215],['D',540,215]],
+  links:[['A','B'],['B','A'],['A','C'],['B','C'],['C','D'],['D','C']],
+  q:['Sans téléportation, fais +100 en partant de A. Que se passe-t-il ?','Est-il juste que les pages A et B aient 0 % alors qu’elles existent et ont des liens ?','Active la téléportation, remets à zéro et refais +1000. Qu’est-ce qui change ?','Dans la vraie vie, pourquoi un internaute peut-il « se téléporter » ?'],
+  ret:'Le surfeur peut rester piégé dans un groupe de pages qui ne pointent que entre elles. Google ajoute donc des sauts au hasard (environ 15 % du temps) : un vrai internaute peut aussi taper une adresse, utiliser un favori… Ainsi toutes les pages ont une chance d’être visitées.'},
+ {id:'etape-3',name:'Le défi',d:5/6,tpToggle:false,start:'A',edit:true,
+  intro:'Tu as créé ton site <strong>E</strong>, mais personne ne met de lien vers lui. Convaincs un site de te citer !',
+  rule:'La téléportation est activée (dé rouge = 6). Utilise les boutons « Lien depuis… » pour ajouter ou enlever un lien vers E.',
+  pages:[['A',320,70],['B',115,205],['C',525,205],['D',525,360],['E',190,360]],
+  links:[['B','A'],['C','A'],['D','A'],['A','B'],['C','B'],['B','C'],['D','C']],
+  q:['Sans aucun lien, quel est le score de E ? Quelle est sa place ?','Teste un seul lien à la fois (A, puis B, puis C, puis D) et note le score de E dans un tableau.','Quel lien fait le plus monter E ? Lequel le fait le moins monter ?','Au départ, B est la page la plus visitée, pourtant le lien de A rapporte plus. Pourquoi ? (compte les liens qui partent de A et de B)','Un site crée 1000 pages vides qui pointent toutes vers lui. Est-ce que ça marche bien ? Pourquoi ?'],
+  ret:'Pour PageRank, un lien est un « vote ». Un vote vaut plus s’il vient d’une page populaire, et s’il n’est pas partagé avec beaucoup d’autres liens. Avoir beaucoup de liens ne suffit pas : il faut des liens venant de pages importantes.'}
+];
+const W=110,H=74,$=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+let S,cur,visits,steps,extra=new Set(),tp=false,showEx=false,auto=null,busy=false;
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function die(el,n){el.innerHTML=[...Array(9)].map((_,i)=>`<i class="${n&&PIPS[n].includes(i)?'v':''}"></i>`).join('');el.classList.remove('roll');void el.offsetWidth;el.classList.add('roll')}
+const links=()=>S.links.concat([...extra].map(p=>[p,'E']));
+const outs=p=>links().filter(l=>l[0]===p).map(l=>l[1]);
+const pos=id=>{const p=S.pages.find(q=>q[0]===id);return{x:p[1],y:p[2]}};
+const dmp=()=>S.d<1?S.d:(tp?5/6:1);
+function faces(p){const o=outs(p),n=o.length,k=Math.floor(6/n),m={};o.forEach((b,i)=>m[b]=[...Array(k)].map((_,j)=>i*k+j+1));return m}
+function exact(){const ids=S.pages.map(p=>p[0]),N=ids.length,d=dmp();let x=Object.fromEntries(ids.map(i=>[i,1/N])),acc=Object.fromEntries(ids.map(i=>[i,0]));const T=1500;
+ for(let t=0;t<T;t++){const y=Object.fromEntries(ids.map(i=>[i,(1-d)/N]));for(const p of ids){const o=outs(p);if(o.length)o.forEach(b=>y[b]+=d*x[p]/o.length);else ids.forEach(b=>y[b]+=d*x[p]/N)}x=y;ids.forEach(i=>acc[i]+=x[i]/T)}return acc}
+function move(){const ids=S.pages.map(p=>p[0]),d=dmp(),o=outs(cur);const r=()=>1+Math.floor(Math.random()*6);
+ if(d<1){const a=r();if(a===6||!o.length){const i=Math.floor(Math.random()*ids.length);return{to:ids[i],dice:[i+1,a],tp:true}}
+  const i=Math.floor(Math.random()*o.length),f=faces(cur)[o[i]];return{to:o[i],dice:[f[Math.floor(Math.random()*f.length)],a],tp:false}}
+ if(!o.length){const i=Math.floor(Math.random()*ids.length);return{to:ids[i],dice:[i+1],tp:true}}
+ const i=Math.floor(Math.random()*o.length),f=faces(cur)[o[i]];return{to:o[i],dice:[f[Math.floor(Math.random()*f.length)]],tp:false}}
+function clip(c,t){const dx=t.x-c.x,dy=t.y-c.y,s=Math.min((W/2+8)/Math.abs(dx||1e-9),(H/2+8)/Math.abs(dy||1e-9));return{x:c.x+dx*s,y:c.y+dy*s}}
+function geom(a,b){const A=pos(a),B=pos(b),both=links().some(l=>l[0]===b&&l[1]===a),dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L,o=both?26:0;
+ const C={x:(A.x+B.x)/2+nx*o,y:(A.y+B.y)/2+ny*o},s=clip(A,C),e=clip(B,C),m={x:(s.x+2*C.x+e.x)/4,y:(s.y+2*C.y+e.y)/4};return{d:`M${s.x} ${s.y}Q${C.x} ${C.y} ${e.x} ${e.y}`,m,nx,ny}}
+function rest(id){const p=pos(id);return{x:p.x+W/2-6,y:p.y-H/2+4}}
+function placeTok(p){$('tok').setAttribute('transform',`translate(${p.x} ${p.y})`)}
+function draw(){const L=links();$('gE').innerHTML=L.map(([a,b])=>`<path class="edge" id="e-${a}-${b}" d="${geom(a,b).d}" marker-end="url(#ar)"/>`).join('');
+ $('gL').innerHTML=L.map(([a,b])=>{if(S.d<1||tp){}const f=faces(a)[b],g=geom(a,b),t=f.join(' '),w=t.length*7+12,x=g.m.x+g.nx*14,y=g.m.y+g.ny*14;return`<g class="lab"><rect x="${x-w/2}" y="${y-10}" width="${w}" height="20" rx="10"/><text x="${x}" y="${y+4}" text-anchor="middle">${t}</text></g>`}).join('');
+ $('gP').innerHTML=S.pages.map(([id,x,y])=>`<g class="pcard${S.edit&&id==='E'?' you':''}" data-id="${id}" tabindex="0" role="button" aria-label="Poser le surfeur sur la page ${id}"><rect class="box" x="${x-W/2}" y="${y-H/2}" width="${W}" height="${H}" rx="10"/><rect class="heat" id="h-${id}" x="${x-W/2}" y="${y+H/2}" width="${W}" height="0" rx="4"/><rect class="bar" x="${x-W/2}" y="${y-H/2}" width="${W}" height="14" rx="6"/><circle cx="${x-W/2+12}" cy="${y-H/2+7}" r="3" fill="var(--bg)"/><circle cx="${x-W/2+22}" cy="${y-H/2+7}" r="3" fill="var(--bg)"/><text class="t" x="${x}" y="${y+6}" text-anchor="middle">${S.edit&&id==='E'?'Ton site E':'Page '+id}</text><text class="f" id="f-${id}" x="${x}" y="${y+28}" text-anchor="middle"></text></g>`).join('');
+ placeTok(rest(cur))}
+function stats(){const ids=S.pages.map(p=>p[0]),ex=exact();const rows=ids.map(id=>{const fr=steps?visits[id]/steps:0;return`<tr><td><b>${id}</b></td><td class="n">${visits[id]}</td><td class="n">${steps?(fr*100).toFixed(1)+' %':'–'}</td><td><div class="meter"><span style="width:${fr*100}%"></span></div>${showEx?`<div class="meter g" style="margin-top:4px"><span style="width:${ex[id]*100}%"></span></div><small style="color:var(--link)">Google : ${(ex[id]*100).toFixed(1)} %</small>`:''}</td></tr>`});
+ $('tb').innerHTML=rows.join('');$('tot').textContent=`${steps} déplacement${steps>1?'s':''}`;$('pos').textContent=`Le surfeur est sur la page ${cur}`;
+ ids.forEach(id=>{const fr=steps?visits[id]/steps:0;const f=$('f-'+id);if(f)f.textContent=steps?(fr*100).toFixed(0)+' %':'';const h=$('h-'+id),p=pos(id);if(h){const hh=Math.min(H,fr*H*1.6);h.setAttribute('y',p.y+H/2-hh);h.setAttribute('height',hh)}});
+ if(S.edit){const sc=ex.E*100,rk=1+ids.filter(i=>ex[i]>ex.E+1e-9).length;$('escore').textContent=sc.toFixed(1)+' %';$('erank').textContent=`${rk===1?'1re':rk+'e'} place sur ${ids.length}`;
+  $('links').innerHTML=['A','B','C','D'].map(p=>`<button data-l="${p}" aria-pressed="${extra.has(p)}">Lien depuis ${p}</button>`).join('')}}
+function reset(){visits=Object.fromEntries(S.pages.map(p=>[p[0],0]));steps=0;$('log').textContent='';stats()}
+function txt(m){const t=m.tp?`<b>Téléportation !</b> Le surfeur saute sur la page ${m.to}.`:`Le dé fait ${m.dice[0]} : le surfeur suit le lien vers la page ${m.to}.`;return t}
+function apply(m){cur=m.to;visits[cur]++;steps++}
+function animate(m,done){const from=cur;die($('d1'),m.dice[0]);const d2=$('d2');if(dmp()<1){d2.hidden=false;die(d2,m.dice[1])}
+ $('msg').innerHTML=dmp()<1?(m.tp?`Dé rouge : ${m.dice[1]===6?'6':'pas de lien'} → <b>téléportation</b> vers la page ${m.to} (dé noir : ${m.dice[0]}).`:`Dé rouge : ${m.dice[1]} (pas de 6). Dé noir : ${m.dice[0]} → page ${m.to}.`):txt(m);
+ const e=$(`e-${from}-${m.to}`),red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const end=()=>{if(e)e.classList.remove('on');apply(m);placeTok(rest(cur));$('log').textContent=`Page ${from} → page ${m.to}`+(m.tp?' (téléportation)':'');stats();done&&done()};
+ if(!e||m.tp||red){setTimeout(end,red?50:350);return}
+ e.classList.add('on');const L=e.getTotalLength(),t0=performance.now();
+ const f=t=>{const k=Math.min(1,(t-t0)/650),p=e.getPointAtLength(L*k);placeTok(p);k<1?requestAnimationFrame(f):end()};setTimeout(()=>requestAnimationFrame(f),300)}
+function one(){if(busy)return;busy=true;animate(move(),()=>{busy=false})}
+function many(n){if(busy)return;stopAuto();let m;for(let i=0;i<n;i++){m=move();apply(m)}die($('d1'),m.dice[0]);if(dmp()<1)die($('d2'),m.dice[1]);$('msg').innerHTML=`${n} lancers effectués d’un coup.`;$('log').textContent='';placeTok(rest(cur));stats()}
+function stopAuto(){if(auto){clearInterval(auto);auto=null;$('bauto').setAttribute('aria-pressed','false');$('bauto').textContent='Lecture auto'}}
+function load(){const h=location.hash.slice(1);S=STEPS.find(s=>s.id===h)||STEPS[0];stopAuto();busy=false;extra=new Set();tp=false;showEx=false;cur=S.start;
+ $('nav').innerHTML=STEPS.map((s,i)=>`<a href="#${s.id}" ${s===S?'aria-current="page"':''}><b>${i+1}</b>${s.name}</a>`).join('');
+ $('intro').innerHTML=S.intro;$('rule').textContent=S.rule;$('ql').innerHTML=S.q.map(q=>`<li>${q}</li>`).join('');$('retxt').textContent=S.ret;$('ret').open=false;
+ $('tpwrap').hidden=!S.tpToggle;$('btp').setAttribute('aria-pressed','false');$('btp').textContent='Téléportation : désactivée';$('linkpanel').hidden=!S.edit;
+ $('bex').setAttribute('aria-pressed','false');$('bex').textContent='Révéler le calcul de Google';$('d2').hidden=dmp()===1;die($('d1'),0);die($('d2'),0);
+ $('msg').innerHTML='Appuie sur <b>Lancer le dé</b>.';draw();reset()}
+$('b1').onclick=one;$('b10').onclick=()=>many(10);$('b100').onclick=()=>many(100);$('b1000').onclick=()=>many(1000);
+$('brst').onclick=()=>{stopAuto();if(!busy)reset()};
+$('bauto').onclick=()=>{if(auto){stopAuto();return}$('bauto').setAttribute('aria-pressed','true');$('bauto').textContent='Pause';auto=setInterval(one,1150);one()};
+$('btp').onclick=()=>{stopAuto();if(busy)return;tp=!tp;$('btp').setAttribute('aria-pressed',tp);$('btp').textContent='Téléportation : '+(tp?'activée':'désactivée');$('d2').hidden=!tp;draw();reset()};
+$('bex').onclick=()=>{showEx=!showEx;$('bex').setAttribute('aria-pressed',showEx);$('bex').textContent=showEx?'Cacher le calcul de Google':'Révéler le calcul de Google';stats()};
+$('links').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;stopAuto();const p=b.dataset.l;extra.has(p)?extra.delete(p):extra.add(p);draw();reset()};
+const pick=e=>{const g=e.target.closest('.pcard');if(!g||busy)return;stopAuto();cur=g.dataset.id;placeTok(rest(cur));stats()};
+$('gP').onclick=pick;$('gP').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}};
+addEventListener('hashchange',load);load();
+}
+</script>
+</body>
+</html>

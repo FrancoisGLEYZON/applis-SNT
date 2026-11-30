@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opération 404</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly hands-on lab for 15-year-olds on a tablet — guided, playful, learning by trying and failing.
+   IDEA: the WebRescue agency's workshop; every mission is a bench where you handle the Web's parts.
+   PICTURE: the manipulable things themselves — URL tiles and travelling packets, nesting boxes, colour sliders, crawling robots, a cookie jar.
+   COLOUR and TYPE: turquoise #36c8d7 from the TP's CSS leads, deep ink, red 404 accent, orange for focus; Sora + JetBrains Mono for code.
+   LAYOUT: sticky HUD, one calm column up to 900px, a three-step phase bar per mission, big touch targets. */
+:root{color-scheme:light dark;
+--bg:light-dark(#eefafb,#05262b);--panel:light-dark(#ffffff,#0b363d);--ink:light-dark(#08252a,#e6fbfd);
+--soft:light-dark(#4a6a70,#9cc7cd);--line:light-dark(#cfe9ec,#1d4f57);--tq:#36c8d7;--tqd:light-dark(#0c7f8b,#5fe0ec);
+--tql:light-dark(#dff5f7,#0f3e45);--red:#e3242b;--redl:light-dark(#fdecec,#4a1518);--org:#ff8a00;--orgl:light-dark(#fff4e5,#3b2a12);--ok:light-dark(#0f8a58,#3fd894);--okl:light-dark(#e3f6ec,#123d2c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Sora,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,44px);font-weight:800}h2{font-size:clamp(24px,3.4vw,30px);font-weight:800}h3{font-size:19px;font-weight:700}
+p{margin:0}
+button,select,input,textarea{font:inherit;color:var(--ink)}
+button{cursor:pointer;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--panel);padding:0 18px;font-weight:600;touch-action:manipulation}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.go{background:var(--tq);color:#06262b;border-color:var(--tq)}
+input[type=text],textarea{background:var(--panel);border:2px solid var(--line);border-radius:12px;min-height:48px;padding:8px 12px;font-size:16px;width:100%}
+textarea{min-height:96px;resize:vertical}
+code,.code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:15px}
+mark{background:#ffe08a;color:#1a1a1a;border-radius:4px;padding:0 2px}
+.hud{position:sticky;top:0;z-index:5;background:var(--tq);color:#06262b;padding:10px max(3vw,14px);display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.hud .who{font-weight:800;font-size:18px;line-height:1.15}.hud .who small{display:block;font-weight:600;font-size:14px}
+.xp{flex:1 1 220px;display:grid;gap:4px}
+.xp .row{display:flex;justify-content:space-between;font-size:14px;font-weight:600;gap:8px}
+.xpbar{height:16px;border-radius:9px;background:rgba(6,38,43,.18);overflow:hidden}
+.xpbar i{display:block;height:100%;background:#06262b;transition:width .6s}
+.pw{display:flex;gap:5px}.pw span{width:32px;height:38px;border-radius:8px;background:rgba(6,38,43,.15);display:grid;place-items:center;font:700 20px "JetBrains Mono",monospace}
+.pw span.on{background:#06262b;color:var(--tq)}
+.jk{font-weight:700;font-size:15px;white-space:nowrap}
+main{max-width:920px;margin:auto;padding:clamp(18px,3vw,32px) max(3vw,14px) 80px;display:grid;gap:18px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:clamp(16px,2.6vw,26px);display:grid;gap:14px}
+.card.locked{opacity:.6;border-style:dashed}
+.lead{color:var(--soft)}
+.tag{display:inline-block;font-size:14px;font-weight:600;color:var(--tqd)}
+.cours{background:var(--orgl);border-color:var(--org)}
+.cours .tag{color:light-dark(#b35f00,#ffb35c)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.mcard{display:grid;gap:8px;text-align:left;padding:16px;min-height:120px;align-content:start;border-radius:18px}
+.mcard b{font-size:18px}.mcard .st{font-size:14px;color:var(--soft);font-weight:600}
+.mcard.done{border-color:var(--ok);background:var(--okl)}.mcard.boss{border-color:var(--org)}
+.phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.phases div{border-radius:14px;padding:10px 12px;background:var(--panel);border:2px solid var(--line);font-weight:600;font-size:15px;line-height:1.25}
+.phases div small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.phases .now{border-color:var(--org)}.phases .ok{border-color:var(--ok);background:var(--okl)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border-radius:999px;font-weight:600;text-align:left;padding:8px 16px;line-height:1.3}
+.chip.on{background:var(--tq);border-color:var(--tqd);color:#06262b}
+.chip.ok{background:var(--okl);border-color:var(--ok);color:var(--ok)}
+.chip.no{background:var(--redl);border-color:var(--red);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.qex{font-size:15px;padding:8px 12px;border-radius:10px}.qex.ok{background:var(--okl);color:var(--ok)}.qex.no{background:var(--redl)}
+.q{display:grid;gap:8px}.q>p{font-weight:600}
+.tasks{display:grid;gap:8px;padding:0;margin:0;list-style:none}.tasks li{display:flex;gap:10px;align-items:flex-start;line-height:1.4}
+.tasks b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--tql);font-size:15px}
+.tasks li.ok b{background:var(--ok);color:#fff}.tasks li.ok span{color:var(--soft)}
+.fb{border-radius:14px;padding:12px 16px;font-weight:600}
+.fb.err{background:var(--redl);color:light-dark(#9a1319,#ffb3b6)}.fb.ok{background:var(--okl);color:var(--ok)}.fb.info{background:var(--tql)}
+.hint{background:var(--orgl);border:2px dashed var(--org);border-radius:14px;padding:14px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.memo{margin:0;padding-left:1.3em;display:grid;gap:8px}
+.notecard{background:light-dark(#fffdf3,#2a2a17);border-color:light-dark(#e9dca0,#5c5426)}
+.check{display:flex;gap:12px;align-items:center;font-weight:600;min-height:48px}.check input{width:28px;height:28px;accent-color:var(--tqd)}
+/* M1 */
+.urlbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--tql);border-radius:14px;padding:10px}
+.slot{min-width:120px;min-height:48px;border:2px dashed var(--tqd);border-radius:10px;background:var(--panel);font:600 15px "JetBrains Mono",monospace;padding:0 12px}
+.slot.full{border-style:solid}
+.slot small{display:block;font:600 11px Sora,sans-serif;color:var(--soft)}
+.tile{font:600 15px "JetBrains Mono",monospace}
+.scene{background:var(--tql);border-radius:14px;padding:6px}.scene svg{width:100%;height:auto;display:block}
+.mini{border:2px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;color:#1a1a1a}
+.mini .ad{display:flex;gap:8px;align-items:center;padding:8px 12px;background:#eef1f2;font:500 13px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.mini .ad b{font:700 12px Sora,sans-serif;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.sec{background:#d7f5e5;color:#0b6a3f}.insec{background:#fde2e2;color:#a3141a}
+.mini .pg{padding:16px;min-height:110px}
+.mini .pg h4{margin:0 0 6px;font-size:20px}
+.e404{text-align:center;color:#a3141a}.e404 b{font:800 46px Sora,sans-serif;display:block}
+.phcard{display:grid;gap:12px;text-align:center}
+.phurl{font:600 clamp(15px,2.6vw,20px) "JetBrains Mono",monospace;background:var(--tql);border-radius:12px;padding:14px;overflow-wrap:anywhere}
+/* M2 */
+.model{border:2px solid var(--line);border-radius:14px;padding:12px 16px;background:#fff;color:#111;font-family:Georgia,serif}
+.model h4{margin:0 0 4px;font-size:24px}.model p{margin:0 0 4px}.model ul{margin:0}.model a{color:#0645ad}
+#pal{display:flex;flex-wrap:wrap;gap:10px;min-height:70px;padding:12px;border-radius:14px;background:var(--tql);border:2px dashed var(--line);align-items:flex-start}
+#pal.over{border-color:var(--org)}
+.bx{border:3px solid var(--c);border-radius:12px;background:color-mix(in srgb,var(--c) 9%,var(--panel));padding:6px 10px;display:flex;flex-direction:column;gap:6px;touch-action:none;user-select:none;-webkit-user-select:none}
+.bx .lab{font:700 14px "JetBrains Mono",monospace;color:var(--c)}
+.bx .kids{display:flex;flex-direction:column;gap:6px;padding-left:14px;min-height:40px}
+.bx .empty{font-size:13px;color:var(--soft);border:2px dashed var(--line);border-radius:8px;padding:8px;text-align:center}
+.bx.leaf{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px;cursor:grab}
+.bx.leaf .tx{font-weight:600}
+.bx[data-pid]>.lab{cursor:grab}
+.bx.sel{outline:4px solid var(--org);outline-offset:2px}
+.bx.over{box-shadow:0 0 0 4px var(--org)}
+.bx.dragging{opacity:.35}
+.ghost{position:fixed;z-index:20;pointer-events:none;opacity:.92;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+#canvas .bx[data-drop=body]{touch-action:auto}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.codebox{background:light-dark(#f6fbfc,#082d33);border:2px solid var(--line);border-radius:14px;padding:12px;font:500 14px/1.5 "JetBrains Mono",monospace;white-space:pre;overflow-x:auto;margin:0;min-height:120px}
+.render{border:2px solid var(--line);border-radius:14px;background:#fff;min-height:120px}
+.cl{display:grid;gap:12px}
+.cb{border:3px solid var(--tqd);border-style:dashed;border-radius:12px;padding:8px 10px 8px 12px;display:grid;gap:6px;font:700 15px "JetBrains Mono",monospace;color:var(--tqd)}
+.cb.closed{border-style:solid;border-color:var(--ok);color:var(--ok);background:var(--okl)}
+/* M3/M4 */
+.editor{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.editor textarea{font:500 14px/1.5 "JetBrains Mono",monospace;min-height:340px;background:#0b2227;color:#d8f6f9;border-color:#0b2227;white-space:pre;overflow-wrap:normal;overflow-x:auto;tab-size:2}
+.browser{border:2px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;display:flex;flex-direction:column;min-height:340px}
+.tabbar{background:#dfe5e7;padding:6px 8px 0;display:flex}.tabbar span{background:#fff;color:#222;border-radius:8px 8px 0 0;padding:6px 14px;font-size:13px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.addr{background:#fff;color:#555;font-size:12px;padding:4px 10px;border-bottom:1px solid #ddd;font-family:"JetBrains Mono",monospace}
+.view{flex:1;overflow:auto}
+.console{background:#141414;color:#ffd166;border-radius:12px;padding:10px 14px;font:500 13px/1.5 "JetBrains Mono",monospace;display:grid;gap:4px}
+.console .okc{color:#7be0a8}
+.snips{display:flex;flex-wrap:wrap;gap:6px}.snips button{min-height:40px;font:600 13px "JetBrains Mono",monospace;padding:0 10px;border-radius:10px}
+.colorlab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:center}
+.sw{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sw div{aspect-ratio:1.3;border-radius:16px;border:2px solid var(--line);display:grid;place-items:end center;padding:8px;font-size:13px;font-weight:700}
+.sw div span{background:rgba(255,255,255,.85);color:#111;border-radius:8px;padding:2px 8px}
+.sl{display:grid;gap:10px}
+.sl label{display:grid;grid-template-columns:70px minmax(0,1fr) 44px;gap:10px;align-items:center;font-weight:700}
+.sl input{width:100%;height:44px}
+.hex{font:700 clamp(26px,4vw,34px) "JetBrains Mono",monospace}
+.heat{height:14px;border-radius:8px;background:var(--line);overflow:hidden}.heat i{display:block;height:100%;background:linear-gradient(90deg,#4aa3ff,#ff8a00,#e3242b)}
+/* M5 */
+.stages{display:flex;flex-wrap:wrap;gap:6px}.stages span{padding:6px 12px;border-radius:999px;background:var(--tql);font-size:14px;font-weight:600;color:var(--soft)}
+.stages span.on{background:var(--org);color:#1a1a1a}.stages span.ok{background:var(--ok);color:#fff}
+.engine{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
+.idx{border:2px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:6px;align-content:start;font-size:14px}
+.idx table{border-collapse:collapse;width:100%}.idx td{border-bottom:1px solid var(--line);padding:6px 4px;vertical-align:top}
+.idx td:first-child{font:700 14px "JetBrains Mono",monospace;white-space:nowrap}
+.idx tr.hl{background:#ffe08a;color:#1a1a1a}
+.results{display:grid;gap:8px}.results div{border:2px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;justify-content:space-between;gap:10px}
+.ordl{display:grid;gap:8px}.ordl button{text-align:left;display:flex;gap:12px;align-items:center;padding:10px 14px;line-height:1.35}
+.ordl button i{flex:none;width:32px;height:32px;border-radius:50%;background:var(--tql);display:grid;place-items:center;font-style:normal;font-weight:800}
+.ordl button.on i{background:var(--tq);color:#06262b}
+.rank{display:grid;gap:6px}.rank div{display:grid;grid-template-columns:28px 150px minmax(0,1fr);gap:8px;align-items:center;font-size:14px;font-weight:600}
+.rank i{display:block;height:14px;border-radius:7px;background:var(--tqd)}.rank .me i{background:var(--org)}
+svg .node{cursor:pointer}svg .node text{pointer-events:none}
+/* M6 */
+.ckwrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}
+.tabs6{display:flex;gap:4px;background:#dfe5e7;padding:6px 6px 0;flex-wrap:wrap}
+.tabs6 button{min-height:40px;border-radius:8px 8px 0 0;border:0;background:#c9d2d5;color:#222;font-size:13px;padding:0 12px}
+.tabs6 button.on{background:#fff}
+.adbox{margin-top:10px;border:2px dashed #b9c4c7;border-radius:10px;padding:10px;font-weight:600;color:#333}
+.adbox.tg{border-color:#e3242b;background:#fff4f4}
+.jar{border:2px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px;font-size:14px;align-content:start}
+.jar code{font-size:13px;overflow-wrap:anywhere}
+.ints{display:flex;flex-wrap:wrap;gap:6px}.ints span{background:var(--redl);border-radius:999px;padding:4px 10px;font-weight:700;font-size:13px}
+.toggle{display:flex;align-items:center;gap:10px;font-weight:600}
+.phone{max-width:420px;margin:auto;width:100%;border:10px solid #0b2227;border-radius:30px;overflow:hidden;background:#f3f6f7;color:#1a1a1a}
+.phone .site{padding:16px;min-height:90px;font-size:15px;color:#555}
+.banner{background:#fff;border-top:3px solid var(--tq);padding:14px;display:grid;gap:10px;font-size:14px;color:#1a1a1a}
+.banner button{min-height:44px;font-size:14px;color:#1a1a1a;background:#fff;border-color:#cfd8da}
+.banner .big{background:#1565c0;color:#fff;border-color:#1565c0;font-size:17px;font-weight:800}
+.doc{background:var(--tql);border-radius:14px;padding:14px;display:grid;gap:8px}
+.crit{display:grid;gap:4px;font-size:14px;color:var(--soft)}.crit .y{color:var(--ok);font-weight:600}
+.big{font:800 clamp(40px,9vw,72px)/1 Sora,sans-serif}
+.badges{display:flex;flex-wrap:wrap;gap:10px}.badge{border:2px solid var(--line);border-radius:14px;padding:10px 14px;font-weight:600;font-size:15px}.badge.on{border-color:var(--ok);background:var(--okl)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:14px 22px;border-radius:16px;font-weight:700;z-index:30;transition:transform .35s;max-width:92vw;text-align:center}
+#toast:not(.show){visibility:hidden;transition:transform .35s,visibility 0s .35s}#toast.show{transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:40;padding:16px}.modal .card{max-width:420px}
+.foot{text-align:center;font-size:14px;color:var(--soft)}.foot button{min-height:40px;font-size:14px}
+@media (prefers-reduced-motion:reduce){#toast,.xpbar i{transition:none}.chip.no{animation:none}}
+@media(max-width:760px){.editor,.two,.engine,.ckwrap,.colorlab{grid-template-columns:minmax(0,1fr)}.editor textarea{min-height:260px}.browser{min-height:240px}}
+@media(max-width:600px){.hud{gap:8px 14px}.pw span{width:26px;height:32px;font-size:17px}.phases div small{display:none}.rank div{grid-template-columns:24px 110px minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="hud" id="hud"></div>
+<main id="app"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="modal"></div>
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='op404-tablette-v2',PW='COOKIE',BOSS_CODE='CONSEIL',BONUS_CODE='FURTIF';
+const blank=()=>({view:'home',ans:{},act:[0,0,0,0,0,0],quiz:[0,0,0,0,0,0],noted:[0,0,0,0,0,0],done:[0,0,0,0,0,0],jok:[0,0,0,0,0,0],boss:0,bossDone:0,bonus:0,unl:0,lvl:0});
+let S=blank();
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.ans)S={...S,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const A=k=>S.ans[k];
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LV=[[0,'Visiteur'],[100,'Internaute'],[250,'Codeur·se'],[400,'Webmaster'],[550,'Architecte du Web'],[700,'Gardien·ne du Web']];
+const xp=()=>Math.max(0,50*sum(S.act)+50*sum(S.quiz)-20*sum(S.jok)+S.boss+(S.bonus?50:0));
+const lvlOf=x=>{let i=0;LV.forEach((l,j)=>{if(x>=l[0])i=j});return i};
+const $=id=>document.getElementById(id);
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2800)}
+const tween=(ms,f)=>new Promise(r=>{if(RM||!ms){f(1);r();return}const t0=performance.now();const s=t=>{const k=Math.min(1,(t-t0)/ms);f(k);k<1?requestAnimationFrame(s):r()};requestAnimationFrame(s)});
+const wait=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
+const chips=(k,opts)=>`<div class="chips" data-chip="${k}">${opts.map(([v,l])=>`<button type="button" class="chip${A(k)===v?' on':''}" data-v="${esc(v)}">${l}</button>`).join('')}</div>`;
+const txt=(k,ph,rows=3)=>`<textarea data-k="${k}" rows="${rows}" placeholder="${esc(ph)}">${esc(A(k)||'')}</textarea>`;
+const shadow=el=>el.shadowRoot||el.attachShadow({mode:'open'});
+const cur=()=>S.view[0]==='m'&&S.view!=='map'?+S.view.slice(1):-1;
+
+/* =========================================================
+   MISSION 1 — Le voyage d'une page
+   ========================================================= */
+const TILES={t1:['https://','p'],t2:['http://','p'],t3:['www.meteofrance.com','d'],t4:['www.meteofrance.con','d'],t5:['/previsions/lyon','c'],t6:['/previsions/paris','c'],t7:['/previsions/mars','c']};
+const PH=[
+ {u:'https://www.impots.gouv.fr/accueil',d:'impots.gouv.fr',ok:1,ex:'Le nom de domaine est bien impots.gouv.fr : c’est le site officiel.'},
+ {u:'https://impots.gouv.fr.remboursement-rapide.com/connexion',d:'remboursement-rapide.com',ok:0,ex:'Le vrai domaine est remboursement-rapide.com. « impots.gouv.fr » n’est qu’un déguisement placé devant !'},
+ {u:'http://impots-gouv-remboursement.fr',d:'impots-gouv-remboursement.fr',ok:0,ex:'Ce domaine imite le vrai… et il n’est même pas en https.'},
+ {u:'https://www.ameli.fr/assure/remboursements',d:'ameli.fr',ok:1,ex:'Domaine ameli.fr : c’est le site officiel de l’Assurance maladie.'},
+ {u:'https://ameli.fr-secure-login.net/compte',d:'fr-secure-login.net',ok:0,ex:'Le vrai domaine est fr-secure-login.net. Le cadenas https ne prouve pas qu’un site est honnête !'}];
+const g1=()=>A('g1')||(S.ans.g1={lyon:0,e404:0,http:0});
+function urlSlots(){const u=A('url')||[null,null,null];const lab=['1er morceau','2e morceau','3e morceau'];
+ return u.map((t,i)=>`<button type="button" class="slot${t?' full':''}" data-act="slot" data-n="${i}"><small>${lab[i]}</small>${t?esc(TILES[t][0]):'…'}</button>`).join('')}
+function m1scene(){return `<svg viewBox="0 0 600 180" role="img" aria-label="Trajet de la requête entre la tablette et le serveur">
+ <rect x="30" y="50" width="80" height="100" rx="12" fill="#06262b"/><rect x="38" y="58" width="64" height="80" rx="4" fill="#36c8d7"/>
+ <text x="70" y="172" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">Ta tablette (client)</text>
+ <ellipse cx="300" cy="95" rx="70" ry="34" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 5"/><text x="300" y="100" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">Internet</text>
+ <g id="srv"><rect x="480" y="40" width="90" height="110" rx="10" fill="#06262b"/>${[0,1,2].map(i=>`<rect x="490" y="${52+i*32}" width="70" height="22" rx="4" fill="#0c7f8b"/><circle cx="548" cy="${63+i*32}" r="4" fill="#3fd894"/>`).join('')}</g>
+ <text x="525" y="172" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" id="srvlab">Serveur</text>
+ <line x1="115" y1="70" x2="475" y2="70" stroke="currentColor" stroke-opacity=".25" stroke-width="2"/><line x1="115" y1="120" x2="475" y2="120" stroke="currentColor" stroke-opacity=".25" stroke-width="2"/>
+ <g id="pk" opacity="0"><rect x="-70" y="-15" width="140" height="30" rx="15" fill="#ff8a00"/><text id="pkt" x="0" y="5" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">requête</text></g></svg>`}
+function m1(){const u=A('url')||[null,null,null];const used=new Set(u.filter(Boolean));const ph=A('ph')||[];const pi=ph.length;
+ return `<div class="card"><span class="tag">Découvrir · partie 1</span><h3>Construis l’adresse, envoie la requête</h3>
+ <p class="lead">Touche les morceaux pour construire une URL, puis envoie la requête au serveur. Teste plusieurs adresses : tu as le droit de te tromper, c’est fait pour !</p>
+ <div class="urlbar">${urlSlots()}</div>
+ <div class="row">${Object.entries(TILES).map(([id,[v]])=>`<button type="button" class="tile" data-act="tile" data-id="${id}" ${used.has(id)?'disabled':''}>${esc(v)}</button>`).join('')}</div>
+ <div class="row"><button class="main" data-act="send">Envoyer la requête</button><button data-act="urlclear">Effacer l’adresse</button></div>
+ <div class="scene">${m1scene()}</div>
+ <div id="m1res"><div class="mini"><div class="ad"><span>en attente d’une adresse…</span></div><div class="pg" style="color:#777">La page s’affichera ici.</div></div></div></div>
+ <div class="card"><span class="tag">Découvrir · partie 2</span><h3>Vrai site ou piège ?</h3><p class="lead">Des SMS te proposent ces liens. Pour chacun : site officiel ou piège ?</p>
+ ${pi<PH.length?`<div class="phcard"><b>Adresse ${pi+1} sur ${PH.length}</b><div class="phurl">${esc(PH[pi].u)}</div><div class="row" style="justify-content:center"><button class="go" data-act="ph" data-v="1">Site officiel</button><button class="main" data-act="ph" data-v="0">Piège !</button></div></div>`:''}
+ ${ph.map((r,i)=>`<div class="fb ${r===PH[i].ok?'ok':'err'}">${r===PH[i].ok?'✓ Bien vu':'✗ Raté'} — <code>${esc(PH[i].u).replace(esc(PH[i].d),'<mark>'+esc(PH[i].d)+'</mark>')}</code><br><span style="font-weight:400">${PH[i].ex}</span></div>`).reverse().join('')}</div>`}
+async function m1send(){const u=A('url')||[];const res=$('m1res');const msg=m=>res.innerHTML=`<div class="fb err">${m}</div>`;
+ if(u.some(x=>!x)||u.length<3)return msg('Il manque un morceau : une URL complète a 3 parties.');
+ const [a,b,c]=u.map(t=>TILES[t]);
+ if(a[1]!=='p')return msg('Adresse invalide : une URL commence toujours par le protocole (<code>http://</code> ou <code>https://</code>).');
+ if(b[1]!=='d')return msg('Le 2e morceau doit être le <b>nom de domaine</b> : il indique quel serveur contacter.');
+ if(c[1]!=='c')return msg('Le dernier morceau est le <b>chemin</b> : la page précise demandée sur le serveur.');
+ if(m1send.busy)return;m1send.busy=1;const pk=$('pk'),pt=$('pkt');
+ const mv=(x1,x2,y,lab,ms)=>{pt.textContent=lab;pk.setAttribute('opacity','1');return tween(ms,k=>pk.setAttribute('transform',`translate(${x1+(x2-x1)*k},${y})`))};
+ res.innerHTML='<div class="fb info">La requête voyage…</div>';
+ if(b[0].endsWith('.con')){await mv(185,300,70,'requête HTTP',900);pt.textContent='?';await wait(500);await mv(300,185,120,'aucun serveur !',800);pk.setAttribute('opacity','0');m1send.busy=0;
+  res.innerHTML='<div class="mini"><div class="ad"><span>'+esc(a[0]+b[0]+c[0])+'</span></div><div class="pg"><h4>Serveur introuvable</h4>Aucun serveur ne porte le nom de domaine <b>meteofrance.con</b>. Une seule lettre fausse et la requête ne trouve personne !</div></div>';return}
+ await mv(185,415,70,'requête HTTP : '+c[0],1300);
+ $('srvlab').textContent='Serveur : je cherche '+c[0]+'…';await wait(600);
+ const p404=c[0].endsWith('mars');
+ await mv(415,185,120,p404?'réponse : erreur 404':'réponse : HTML + CSS',1300);pk.setAttribute('opacity','0');$('srvlab').textContent='Serveur';m1send.busy=0;
+ const sec=a[0]==='https://';const G=g1();
+ const bar=`<div class="ad"><b class="${sec?'sec':'insec'}">${sec?'🔒 Sécurisé':'⚠ Non sécurisé'}</b><span>${esc(a[0]+b[0]+c[0])}</span></div>`;
+ let pg;if(p404){pg=`<div class="pg e404"><b>404</b>Page introuvable : le serveur existe, mais il n’a aucune page <code>${esc(c[0])}</code>.</div>`;G.e404=1}
+ else{const city=c[0].endsWith('lyon')?'Lyon':'Paris';pg=`<div class="pg"><h4>Météo à ${city}</h4>☁ ${city==='Lyon'?'12 °C, averses l’après-midi':'14 °C, éclaircies'}${sec?'':'<p style="color:#a3141a;margin-top:8px"><b>En http, les données voyagent en clair :</b> quelqu’un sur le même réseau Wi-Fi pourrait les lire.</p>'}</div>`;if(city==='Lyon')G.lyon=1;if(!sec)G.http=1}
+ res.innerHTML=`<div class="mini">${bar}${pg}</div>`;save();updGoals(0)}
+
+/* =========================================================
+   MISSION 2 — Le labo des boîtes (cours ludique HTML)
+   ========================================================= */
+const PC={h1:{t:'h1',x:'Club d’escalade',c:'#e3242b'},p:{t:'p',x:'Ouvert à tous les élèves',c:'#7b61ff'},ul:{t:'ul',box:1,c:'#0c7f8b'},li1:{t:'li',x:'Horaires',c:'#d97000'},li2:{t:'li',box:1,c:'#d97000'},a:{t:'a',x:'Inscription',c:'#1565c0',at:' href="inscription.html"'}};
+const BODY={t:'body',box:1,c:'#4a6a70'};
+const pc=id=>id==='body'?BODY:PC[id];
+const tree=()=>A('tree')||(S.ans.tree={body:[],ul:[],li2:[]});
+const placed=()=>{const T=tree();return new Set(Object.values(T).flat())};
+const desc=id=>(tree()[id]||[]).flatMap(c=>[c,...desc(c)]);
+let SEL=null;
+function place(id,to){const T=tree();
+ if(to===id||desc(id).includes(to)){toast('Impossible de ranger une boîte dans elle-même !');return}
+ if(to!=='pal'&&!(to in T)){toast(`On ne peut rien ranger dans <${pc(to).t}> : cette boîte contient déjà son texte.`);return}
+ Object.keys(T).forEach(k=>T[k]=T[k].filter(x=>x!==id));if(to!=='pal')T[to].push(id);SEL=null;save();rLab()}
+function bx(id){const p=pc(id),T=tree(),pid=id==='body'?'':` data-pid="${id}"`;
+ if(p.box)return `<div class="bx${SEL===id?' sel':''}" data-drop="${id}"${pid} style="--c:${p.c}"><span class="lab">&lt;${p.t}&gt;</span><div class="kids">${(T[id]||[]).map(bx).join('')||'<span class="empty">range une boîte ici</span>'}</div><span class="lab">&lt;/${p.t}&gt;</span></div>`;
+ return `<div class="bx leaf${SEL===id?' sel':''}"${pid} style="--c:${p.c}"><span class="lab">&lt;${p.t}&gt;</span><span class="tx">${esc(p.x)}</span><span class="lab">&lt;/${p.t}&gt;</span></div>`}
+function code(id,n){const p=pc(id),s='  '.repeat(n),o=`<span style="color:${p.c}">&lt;${p.t}${esc(p.at||'')}&gt;</span>`,c=`<span style="color:${p.c}">&lt;/${p.t}&gt;</span>`;
+ if(!p.box)return s+o+esc(p.x)+c;return [s+o,...(tree()[id]||[]).map(x=>code(x,n+1)),s+c].join('\n')}
+function htm(id){const p=pc(id);if(id==='body')return (tree().body||[]).map(htm).join('');if(!p.box)return `<${p.t}${p.at||''}>${esc(p.x)}</${p.t}>`;return `<${p.t}>${(tree()[id]||[]).map(htm).join('')}</${p.t}>`}
+const labOK=()=>{const T=tree();return T.body.join()==='h1,p,ul'&&T.ul.slice().sort().join()==='li1,li2'&&T.li2.join()==='a'};
+function labMsg(){const T=tree();if(labOK())return['ok','Bravo : ta page est identique au modèle ! Regarde le code : chaque boîte ouverte est refermée.'];
+ if(T.body.some(x=>x==='li1'||x==='li2'))return['err','Une boîte <li> (élément de liste) se range dans une liste <ul>.'];
+ if(T.body.includes('a')||T.ul.includes('a'))return['err','Le lien <a> se range dans un élément de liste <li>.'];
+ if(T.li2.some(x=>x!=='a'))return['err','Dans le <li> vide, on range le lien <a>.'];
+ if(['h1','p','ul'].every(x=>T.body.includes(x))&&T.body.join()!=='h1,p,ul')return['err','Presque ! L’ordre des boîtes compte : le titre en haut, puis le paragraphe, puis la liste.'];
+ return['info','Range les boîtes pour obtenir la même page que le modèle.']}
+function labInner(){const P=placed(),pal=Object.keys(PC).filter(k=>!P.has(k)),m=labMsg();
+ return `<div class="two"><div class="q"><p>Le modèle à reproduire</p><div class="model"><h4>Club d’escalade</h4><p>Ouvert à tous les élèves</p><ul><li>Horaires</li><li><a>Inscription</a></li></ul></div></div>
+ <div class="q"><p>Les boîtes à ranger <span class="lead">(glisse-les, ou touche une boîte puis touche l’endroit où la ranger)</span></p><div id="pal">${pal.map(bx).join('')||'<span class="lead">Toutes les boîtes sont rangées.</span>'}</div></div></div>
+ <div class="q"><p>Ta page (la grande boîte &lt;body&gt;)</p><div id="canvas">${bx('body')}</div></div>
+ <div class="fb ${m[0]}">${esc(m[1])}</div>
+ <div class="two"><div class="q"><p>Le code HTML généré</p><pre class="codebox">${code('body',0)}</pre></div><div class="q"><p>Ce qu’affiche le navigateur</p><div class="render" id="lrender"></div></div></div>
+ <div><button data-act="labreset">Tout remettre dans la réserve</button></div>`}
+function rLab(){const l=$('lab');if(!l)return;l.innerHTML=labInner();const sr=shadow($('lrender'));sr.innerHTML=`<style>:host{all:initial;display:block;padding:10px 14px;font:16px/1.4 Georgia,serif;color:#111}a{color:#0645ad}h1{margin:.2em 0}</style>${htm('body')}`;
+ if(labOK()&&!A('labok')){S.ans.labok=1;save()}updGoals(1)}
+const CL=[['body','ul','li','a'],['html','body','p','strong']],CLO=[2,0,3,1];
+const cl=()=>A('cl')||(S.ans.cl={r:0,n:0,done:0});
+function clInner(){const C=cl();if(C.done)return '<div class="fb ok">Les deux séries sont fermées dans le bon ordre. Tu as compris la règle d’or !</div>';const R=CL[C.r],L=R.length;
+ const nest=k=>k>=L?'':`<div class="cb${k>=L-C.n?' closed':''}"><span>&lt;${R[k]}&gt;</span>${nest(k+1)}${k>=L-C.n?`<span>&lt;/${R[k]}&gt;</span>`:''}</div>`;
+ return `<p><b>Série ${C.r+1} sur 2.</b> Ces boîtes sont ouvertes les unes dans les autres. Touche les balises fermantes dans le bon ordre pour toutes les fermer.</p>${nest(0)}
+ <div class="row">${CLO.map(i=>`<button class="tile" data-act="close" data-t="${R[i]}" ${L-1-i<C.n?'disabled':''}>&lt;/${R[i]}&gt;</button>`).join('')}</div><div id="clmsg"></div>`}
+function rCl(){const c=$('clg');if(c)c.innerHTML=clInner();updGoals(1)}
+
+/* =========================================================
+   MISSION 3 — Réparer et bidouiller le vrai code
+   ========================================================= */
+const INIT3=`<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <title>Les SNT au lycée</title>
+</head>
+<body>
+  <h1>Bonjour et <strong>bienvenue</h1></strong>
+  <h2>Les thèmes étudiés en SNT :<h2>
+  <ul>
+    <li>Internet</li>
+    <li><a href="https://fr.wikipedia.org">Le web</li></a>
+    <li class="selection">La photographie numérique</li>
+  </ul>
+</body>
+</html>`;
+function lint(src){const errs=[],st=[],VOID=['meta','br','img','hr','input','link','!doctype'],re=/<(\/?)([a-zA-Z][a-zA-Z0-9]*|!doctype)\b[^>]*?(\/?)>/gi;let m;
+ while((m=re.exec(src))){const line=src.slice(0,m.index).split('\n').length,close=m[1]==='/',name=m[2].toLowerCase();if(VOID.includes(name)||m[3]==='/')continue;
+  if(!close){st.push({name,line});continue}
+  if(st.length&&st[st.length-1].name===name){st.pop();continue}
+  const idx=st.map(x=>x.name).lastIndexOf(name);
+  if(idx>=0){const top=st[st.length-1];errs.push(`Ligne ${line} : </${name}> ferme la boîte <${name}> alors que <${top.name}> (ligne ${top.line}) est encore ouverte dedans.`);st.splice(idx)}
+  else errs.push(`Ligne ${line} : </${name}> ferme une boîte qui n’a jamais été ouverte.`)}
+ st.forEach(x=>errs.push(`Ligne ${x.line} : la boîte <${x.name}> n’est jamais fermée.`));return errs}
+function g3(){const v=A('m3code')??INIT3,d=new DOMParser().parseFromString(v,'text/html');
+ return [lint(v).length===0&&['h1','h2','ul','a'].every(t=>d.querySelector(t)),d.title.trim()!==''&&d.title.trim()!=='Les SNT au lycée',d.querySelectorAll('li').length>=4,[...d.querySelectorAll('a')].some(a=>/internet/i.test(a.textContent)&&/wikipedia/i.test(a.getAttribute('href')||'')),d.querySelectorAll('strong').length>=2]}
+function m3(){return `<div class="card cours"><span class="tag">Rappel</span><p>Le navigateur lit ce code de haut en bas et range chaque morceau dans sa boîte, comme dans le labo. Ici, des boîtes sont mal fermées. Regarde d’abord le rendu : la liste s’affiche en gros et en gras… pourquoi ?</p></div>
+ <div class="card"><span class="tag">Découvrir</span><h3>Répare, puis bidouille le site</h3><p class="lead">Écris dans l’éditeur : la page se met à jour à chaque lettre. La console (en noir) signale les boîtes mal fermées avec leur numéro de ligne.</p>
+ <div class="editor"><textarea id="ed3" data-k="m3code" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" aria-label="Code HTML">${esc(A('m3code')??INIT3)}</textarea>
+ <div class="browser"><div class="tabbar"><span id="p3tab">…</span></div><div class="addr">mon-site.fr</div><div class="view" id="p3"></div></div></div>
+ <div class="console" id="con3"></div>
+ <div class="hint"><b>Labo :</b> une fois le code réparé, essaie de « casser » volontairement : efface le <code>/</code> de <code>&lt;/ul&gt;</code> ou de <code>&lt;/h1&gt;</code>, observe la page et la console, puis répare. C’est comme ça qu’on apprend !</div>
+ <div class="row"><button data-act="reset3">Revenir au code de départ</button></div></div>`}
+function prev3(){const v=$('p3');if(!v)return;const src=A('m3code')??INIT3,d=new DOMParser().parseFromString(src,'text/html');$('p3tab').textContent=d.title||'(sans titre)';
+ const sr=shadow(v);sr.innerHTML=`<style>:host{all:initial;display:block;font:16px/1.4 Georgia,serif;color:#111;background:#fff;padding:10px 14px}a{color:#0645ad}</style>${d.body.innerHTML}`;
+ if(!sr._l){sr._l=1;sr.addEventListener('click',e=>{const a=e.target.closest('a');if(a){e.preventDefault();toast('Ce lien mènerait vers '+a.getAttribute('href'))}})}
+ const er=lint(src);$('con3').innerHTML=er.length?er.map(x=>`<div>⚠ ${esc(x)}</div>`).join(''):'<div class="okc">✓ Aucune boîte mal fermée.</div>';updGoals(2)}
+
+/* =========================================================
+   MISSION 4 — L'atelier du style (couleurs + CSS)
+   ========================================================= */
+const TARG=[[255,0,0,'Rouge vif'],[255,255,0,'Jaune (attention : il n’y a pas de curseur jaune !)'],[54,200,215,'Le turquoise du site SNT']];
+const hx=v=>v.toString(16).padStart(2,'0').toUpperCase();
+const rgb=()=>A('rgb')||(S.ans.rgb=[128,128,128]);
+function colInner(){const c=rgb(),r=A('cr')||0;
+ if(r>=TARG.length)return `<div class="fb ok">Les 3 couleurs sont retrouvées ! Ta dernière couleur : <code>#${c.map(hx).join('')}</code>. Tu peux la réutiliser dans ton CSS juste en dessous.</div>`;
+ const t=TARG[r];return `<p><b>Défi couleur ${r+1} sur 3 :</b> ${esc(t[3])}</p>
+ <div class="colorlab"><div class="sw"><div style="background:rgb(${t[0]},${t[1]},${t[2]})"><span>Cible</span></div><div id="mine" style="background:rgb(${c.join(',')})"><span>Ta couleur</span></div></div>
+ <div class="sl">${['Rouge','Vert','Bleu'].map((n,i)=>`<label><span style="color:${['#e3242b','#0f8a58','#1565c0'][i]}">${n}</span><input type="range" min="0" max="255" value="${c[i]}" data-rgb="${i}" style="accent-color:${['#e3242b','#0f8a58','#1565c0'][i]}" aria-label="${n}"><span id="v${i}">${c[i]}</span></label>`).join('')}
+ <div class="hex" id="hexv"></div><div class="heat" title="Proximité de la cible"><i id="heat"></i></div><span class="lead" id="heatt"></span></div></div>`}
+function updColor(){const c=rgb(),r=A('cr')||0;if(r>=TARG.length||!$('mine'))return;const t=TARG[r];
+ $('mine').style.background=`rgb(${c.join(',')})`;c.forEach((v,i)=>$('v'+i).textContent=v);
+ $('hexv').innerHTML=`#<span style="color:#e3242b">${hx(c[0])}</span><span style="color:#0f8a58">${hx(c[1])}</span><span style="color:#1565c0">${hx(c[2])}</span> <span class="lead" style="font-size:16px">= rgb(${c.join(', ')})</span>`;
+ const d=Math.max(...c.map((v,i)=>Math.abs(v-t[i]))),p=Math.max(0,100-d/2.55);$('heat').style.width=p+'%';
+ $('heatt').textContent=d<=25?'Trouvé !':p>80?'Brûlant !':p>55?'Chaud…':p>30?'Tiède':'Froid';
+ if(d<=25&&!updColor.lock){updColor.lock=1;setTimeout(()=>{updColor.lock=0;S.ans.cr=r+1;save();toast(r+1<TARG.length?'Couleur trouvée ! Défi suivant':'Les 3 couleurs sont trouvées !');$('clab').innerHTML=colInner();updColor();updGoals(3)},500)}}
+const BODY4=`<h1>Bonjour et <strong>bienvenue</strong></h1><h2>Les thèmes étudiés en SNT :</h2><ul><li>Internet</li><li><a href="https://fr.wikipedia.org">Le web</a></li><li class="selection">La photographie numérique</li></ul>`;
+const INIT4=`body {
+  background-color: #36c8d7;
+  font-family: "Open Sans", sans-serif;
+}
+
+h1 {
+  font-family: "Arial", sans-serif;
+  font-size: 24px;
+  color: red;
+}
+
+h2 {
+  font-family: "Merriweather", serif;
+  font-size: 24px;
+  color: white;
+}
+
+selection {
+  color: orange;
+  font-weight: bold;
+}`;
+const SNIPS=['color: #FF8A00;','background-color: #FFFFFF;','text-align: center;','font-size: 32px;','font-style: italic;','border: 3px solid #E3242B;','font-family: "Courier New", monospace;'];
+let T4=[0,0,0,0];
+function m4(){return `<div class="card cours"><span class="tag">Mini-cours</span><h3>Les couleurs d’un écran</h3>
+ <p>Chaque pixel de ton écran est fait de <b>3 petites lumières</b> : rouge, vert et bleu. Chacune va de <b>0</b> (éteinte) à <b>255</b> (à fond). En CSS, on écrit souvent la couleur en <b>hexadécimal</b> : <code>#RRVVBB</code>, chaque paire allant de <code>00</code> à <code>FF</code>.</p></div>
+ <div class="card"><span class="tag">Découvrir · partie 1</span><h3>Le labo des couleurs</h3><p class="lead">Bouge les curseurs pour retrouver la couleur cible. Observe le code qui change.</p><div id="clab">${colInner()}</div></div>
+ <div class="card"><span class="tag">Découvrir · partie 2</span><h3>À toi de styliser le site</h3><p class="lead">Voici la feuille de style du site. Modifie-la librement : la page change en direct. Les boutons insèrent une ligne de code là où se trouve ton curseur (pense à la mettre <b>entre les accolades</b> { }).</p>
+ <div class="snips">${SNIPS.map(s=>`<button data-act="snip" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+ <div class="editor"><textarea id="ed4" data-k="m4css" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" aria-label="Code CSS">${esc(A('m4css')??INIT4)}</textarea>
+ <div class="browser"><div class="tabbar"><span>Les SNT au lycée</span></div><div class="addr">mon-site.fr</div><div class="view" id="p4"></div></div></div>
+ <div class="hint"><b>Rappel :</b> une règle CSS s’écrit <code>sélecteur { propriété: valeur; }</code>. N’oublie pas le <code>;</code> à la fin de chaque ligne. Une fois les objectifs atteints, continue : c’est ton site !</div>
+ <div class="row"><button data-act="reset4">Revenir au CSS de départ</button></div></div>`}
+function selOK(sr){const a=sr.querySelector('li.selection'),b=sr.querySelector('li:not(.selection)');if(!a||!b)return false;const x=getComputedStyle(a),y=getComputedStyle(b);return ['color','fontWeight','fontStyle','fontSize','backgroundColor','textDecorationLine'].some(p=>x[p]!==y[p])}
+function prev4(){const v=$('p4');if(!v)return;const css=(A('m4css')??INIT4).replace(/(^|[},\s])body(?=\s*[{,])/g,'$1.pg');
+ const sr=shadow(v);sr.innerHTML=`<style>:host{all:initial;display:block;height:100%}.pg{min-height:320px;padding:10px 14px;font:16px/1.4 Georgia,serif;color:#111;background:#fff}a{color:#0645ad}</style><style>${css.replace(/<\/style/gi,'')}</style><div class="pg">${BODY4}</div>`;
+ if(!sr._l){sr._l=1;sr.addEventListener('click',e=>{if(e.target.closest('a')){e.preventDefault();toast('Ce lien mènerait vers Wikipédia')}})}
+ const g=s=>sr.querySelector(s),cs=s=>g(s)?getComputedStyle(g(s)):{};
+ T4=[cs('.pg').backgroundColor!=='rgb(54, 200, 215)',cs('h1').color!=='rgb(255, 0, 0)',selOK(sr),cs('h1').textAlign==='center'];updGoals(3)}
+
+/* =========================================================
+   MISSION 5 — Les coulisses du moteur de recherche
+   ========================================================= */
+const PG=[{id:'P1',n:'Forum escalade',x:70,y:60,k:['escalade','chaussons']},{id:'P2',n:'Encyclo escalade',x:240,y:45,k:['escalade','histoire']},{id:'P3',n:'Fédération',x:380,y:140,k:['escalade','Lyon']},
+ {id:'P4',n:'Blog de Léa',x:110,y:205,k:['chaussons','Lyon']},{id:'P5',n:'Boutique',x:90,y:320,k:['chaussons']},{id:'P6',n:'Mairie de Lyon',x:370,y:300,k:['Lyon']}];
+const PL=[['P1','P2'],['P1','P3'],['P2','P3'],['P3','P2'],['P2','P4'],['P4','P2'],['P4','P1'],['P5','P4'],['P6','P3'],['P3','P6']];
+const PATH=['P1','P2','P3','P6','P3','P2','P4'];
+const inc=id=>PL.filter(l=>l[1]===id).length;
+const pgOf=id=>PG.find(p=>p.id===id);
+const WORDS=['escalade','chaussons','Lyon','histoire'];
+const robot=`<g id="robot" transform="translate(70,60)"><g transform="translate(-14,-38)"><line x1="14" y1="0" x2="14" y2="8" stroke="#06262b" stroke-width="3"/><circle cx="14" cy="0" r="4" fill="#e3242b"/><rect x="0" y="8" width="28" height="22" rx="6" fill="#ff8a00" stroke="#06262b" stroke-width="2.5"/><circle cx="9" cy="19" r="3.5" fill="#06262b"/><circle cx="19" cy="19" r="3.5" fill="#06262b"/><rect x="4" y="31" width="20" height="8" rx="3" fill="#06262b"/></g></g>`;
+function arrow(x1,y1,x2,y2,r1,r2,cl='currentColor',off=0){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy,ny=ux;
+ const sx=x1+ux*r1+nx*off*.5,sy=y1+uy*r1+ny*off*.5,ex=x2-ux*(r2+7)+nx*off*.5,ey=y2-uy*(r2+7)+ny*off*.5,cx=(x1+x2)/2+nx*off,cy=(y1+y2)/2+ny*off;
+ return `<path d="M${sx.toFixed(1)},${sy.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}" fill="none" stroke="${cl}" stroke-width="2.5" marker-end="url(#ar${cl==='currentColor'?'':'o'})"/>`}
+const DEFS=`<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker><marker id="aro" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#ff8a00"/></marker></defs>`;
+function webSvg(vis){const pair=new Set(PL.map(l=>l.join()));
+ return `<svg viewBox="0 0 470 370" role="img" aria-label="Pages du Web reliées par des liens" style="color:var(--ink)">${DEFS}
+ ${PL.map(([a,b])=>{const A1=pgOf(a),B1=pgOf(b);return arrow(A1.x,A1.y,B1.x,B1.y,26,26,'currentColor',pair.has(b+','+a)?18:0)}).join('')}
+ ${PG.map(p=>`<g id="n${p.id}"><rect x="${p.x-22}" y="${p.y-26}" width="44" height="52" rx="6" style="fill:${vis.has(p.id)?'#36c8d7':'var(--panel)'}" stroke="#06262b" stroke-width="2.5"/>${[0,1,2].map(i=>`<line x1="${p.x-13}" y1="${p.y-12+i*10}" x2="${p.x+13}" y2="${p.y-12+i*10}" stroke="#06262b" stroke-opacity=".5" stroke-width="2"/>`).join('')}<text x="${p.x}" y="${p.y+44}" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" stroke="var(--tql)" stroke-width="5" paint-order="stroke" style="stroke:var(--tql)">${esc(p.n)}</text></g>`).join('')}
+ ${robot}</svg>`}
+function idxHtml(vis,hl){return `<b>Index du moteur</b><span class="lead" style="font-size:13px">Rangé dans les serveurs du moteur</span><table>${WORDS.map(w=>{const ps=PG.filter(p=>vis.has(p.id)&&p.k.includes(w));return `<tr class="${hl===w?'hl':''}"><td>${w}</td><td>${ps.map(p=>esc(p.n)).join(', ')||'<span class="lead">—</span>'}</td></tr>`}).join('')}</table>`}
+const crawled=()=>A('crawl')?new Set(['P1','P2','P3','P4','P6']):new Set();
+const STAGES=['1. Exploration','2. Indexation','3. Requête','4. Classement','5. Résultats'];
+function stage(on,ok=[]){const s=$('stg');if(s)s.innerHTML=STAGES.map((n,i)=>`<span class="${on===i?'on':ok.includes(i)?'ok':''}">${n}</span>`).join('')}
+const ORD=[['C','L’algorithme trie les pages trouvées (pertinence, popularité…).'],['E','Des robots explorent le Web en suivant les liens de page en page.'],['A','La liste des résultats s’affiche.'],['I','Les mots-clés de chaque page visitée sont rangés dans l’index.'],['R','L’internaute tape ses mots-clés : la requête part vers le moteur.']];
+/* PageRank */
+const PN=[['A','Blog de Léa',90,95,90,30,'middle'],['B','Forum d’escalade',450,75,450,22,'middle'],['C','Encyclopédie|de l’escalade',290,180,232,222,'end'],['D','Fédération d’escalade',450,270,450,335,'middle'],['E','Boutique en ligne',85,270,85,335,'middle']];
+const PB=[['E','A'],['A','C'],['B','C'],['B','D'],['C','D'],['D','C']];
+function pagerank(L){const N='ABCDE'.split(''),d=.85;let r={};N.forEach(n=>r[n]=.2);const out={};N.forEach(n=>out[n]=L.filter(l=>l[0]===n).map(l=>l[1]));
+ for(let it=0;it<60;it++){const nr={};N.forEach(n=>nr[n]=(1-d)/5);N.forEach(n=>{if(out[n].length)out[n].forEach(t=>nr[t]+=d*r[n]/out[n].length);else N.forEach(t=>nr[t]+=d*r[n]/5)});r=nr}return r}
+let PSEL=null;
+function prInner(){const add=A('prA')||[],L=[...PB,...add],r=pagerank(L),mx=Math.max(...Object.values(r)),rk=Object.keys(r).sort((a,b)=>r[b]-r[a]),rad=k=>16+32*Math.sqrt(r[k]/.5);
+ const P={};PN.forEach(p=>P[p[0]]=p);const pair=new Set(L.map(l=>l.join()));
+ const ed=L.map(([a,b],i)=>arrow(P[a][2],P[a][3],P[b][2],P[b][3],rad(a),rad(b),i>=PB.length?'#ff8a00':'currentColor',pair.has(b+','+a)?22:0)).join('');
+ const nd=PN.map(([k,n,x,y,lx,ly,an])=>`<g class="node" data-act="node" data-n="${k}"><circle cx="${x}" cy="${y}" r="${rad(k)}" fill="${k==='A'?'#ff8a00':'#36c8d7'}" stroke="${PSEL===k?'#e3242b':'#06262b'}" stroke-width="${PSEL===k?6:3}"/><text x="${x}" y="${y+8}" text-anchor="middle" font-size="22" font-weight="800" fill="#06262b">${k}</text><text x="${lx}" y="${ly}" text-anchor="${an}" font-size="14" font-weight="600" fill="currentColor">${n.split('|').map((t,j)=>`<tspan x="${lx}" dy="${j?17:0}">${esc(t)}</tspan>`).join('')}</text></g>`).join('');
+ const win=rk.indexOf('A')===1||rk.indexOf('A')===0;
+ return `<div class="scene"><svg viewBox="0 0 540 350" role="img" aria-label="Graphe de popularité des 5 sites" style="color:var(--ink)">${DEFS}${ed}${nd}</svg></div>
+ <div class="rank">${rk.map((k,i)=>`<div class="${k==='A'?'me':''}"><span>${i+1}.</span><span>${k} · ${esc(P[k][1].replace('|',' '))}</span><i style="width:${(r[k]/mx*100).toFixed(0)}%"></i></div>`).join('')}</div>
+ <p><b>Liens ajoutés : ${add.length} / 2.</b> ${PSEL?`Site ${PSEL} choisi : touche maintenant le site vers lequel il fera un lien.`:'Touche un site (départ du lien), puis un autre (arrivée).'}</p>
+ ${win?'<div class="fb ok">Gagné ! Le blog de Léa est monté dans le classement : un lien venant d’un site très populaire vaut beaucoup plus qu’un lien venant d’un site inconnu.</div>':add.length>=2?'<div class="fb err">Raté : le blog de Léa n’est pas monté assez haut. Indice : de quel site un lien rapporterait-il le plus ? Annule et réessaie.</div>':''}
+ <div><button data-act="prreset">Annuler mes liens</button></div>`}
+
+/* =========================================================
+   MISSION 6 — Cookies et pistage
+   ========================================================= */
+const S6=[{d:'meteo-express.fr',n:'Météo Express',c:'Lyon : 12 °C, averses l’après-midi.',own:'ville=Lyon',int:'Lyon'},{d:'grimpe-mag.fr',n:'Grimpe Mag',c:'Les 10 plus belles voies d’escalade de l’année.',own:'theme=sombre',int:'escalade'},{d:'shoes-shop.fr',n:'Shoes Shop',c:'Nouveautés : baskets, randonnée, chaussons…',own:'panier=vide',int:'chaussures'}];
+const ck=()=>A('ck')||(S.ans.ck={cur:null,first:{},int:[],block:0,clr:0,g:[0,0,0]});
+function ckInner(){const K=ck(),s=S6.find(x=>x.d===K.cur);const tg=s&&s.d==='shoes-shop.fr'&&K.int.includes('escalade')&&K.int.includes('Lyon');
+ return `<div class="ckwrap"><div class="mini"><div class="tabs6">${S6.map(x=>`<button class="${K.cur===x.d?'on':''}" data-act="visit" data-d="${x.d}">${x.n}</button>`).join('')}</div>
+ ${s?`<div class="ad"><b class="sec">🔒</b><span>https://${s.d}</span></div><div class="pg"><h4>${s.n}</h4>${esc(s.c)}<div class="adbox ${tg?'tg':''}">${tg?'PUB · Chaussons d’escalade -30 % dans ton magasin de Lyon !<br><small>Publicité ciblée par pubtrack.com</small>':'PUB · Découvrez nos offres du moment.<br><small>Publicité non ciblée</small>'}</div><p style="font-size:12px;color:#777;margin-top:8px">Cette page contient un pisteur invisible de <b>pubtrack.com</b>.</p></div>`:'<div class="pg" style="color:#777">Touche un onglet pour visiter un site.</div>'}</div>
+ <div class="jar"><b>Les cookies enregistrés sur la tablette</b>
+ ${Object.keys(K.first).length?Object.entries(K.first).map(([d,v])=>`<div><code>${d}</code> → <code>${v}</code></div>`).join(''):'<span class="lead">Aucun cookie pour l’instant.</span>'}
+ ${K.int.length?`<div><code>pubtrack.com</code> (cookie <b>tiers</b>) → <code>id=YANIS-7F3</code></div>`:''}
+ <b>Ce que pubtrack.com sait de Yanis :</b><div class="ints">${K.int.map(i=>`<span>${i}</span>`).join('')||'<span style="background:var(--okl)">rien</span>'}</div>
+ <label class="toggle"><input type="checkbox" data-act="block" ${K.block?'checked':''} style="width:26px;height:26px"> Bloquer les cookies tiers</label>
+ <button data-act="clear">Effacer historique et cookies<br><small>Ctrl + Shift + Suppr</small></button></div></div>`}
+function rCk(){const c=$('ck6');if(c)c.innerHTML=ckInner();updGoals(5)}
+function banInner(){const c=A('m6choice'),msg={accept:'Tu as tout accepté : 312 partenaires peuvent maintenant suivre ta navigation. Est-ce vraiment le choix qui protège le mieux ta vie privée ?',continue:'Choix enregistré : seuls les cookies nécessaires au fonctionnement du site sont déposés.','custom-ok':'Choix enregistré : tu as gardé uniquement ce qui est utile.','custom-bad':'Tu as laissé passer des cookies de publicité ou de réseaux sociaux. Est-ce le meilleur choix pour ta vie privée ?'}[c];
+ return `<div class="phone"><div class="site">☁ Météo Express — Lyon, 12 °C…</div><div class="banner"><b>Nous respectons votre vie privée</b><p>Avec nos <b>312 partenaires</b>, nous déposons des cookies pour : faire fonctionner le site · mesurer l’audience · vous montrer des publicités personnalisées · partager vos centres d’intérêt avec les réseaux sociaux.</p>
+ <button type="button" class="big" data-act="ban" data-v="accept">TOUT ACCEPTER</button><button type="button" data-act="ban" data-v="continue">Continuer sans accepter</button><button type="button" data-act="ban" data-v="custom">Personnaliser</button>
+ ${A('m6open')?`<div class="q">${['Mesure d’audience','Publicité personnalisée','Réseaux sociaux'].map((n,i)=>`<p>${n}</p>${chips('m6s'+i,[['on','Autoriser'],['off','Refuser']])}`).join('')}<button type="button" data-act="bancustom">Valider mes choix</button></div>`:''}</div></div>
+ ${msg?`<div class="fb ${c==='continue'||c==='custom-ok'?'ok':'err'}">${msg}</div>`:''}`}
+
+/* =========================================================
+   MISSIONS — definitions
+   ========================================================= */
+const M=[
+{t:'Le voyage d’une page',goal:'Construire une URL, suivre la requête jusqu’au serveur, provoquer une erreur 404 et démasquer les fausses adresses.',
+ act:m1,gl:['Affiche la météo de Lyon','Provoque une erreur 404','Charge une page en http:// et compare avec https://','Termine le jeu « Vrai site ou piège ? »'],
+ goals:()=>{const G=g1();return[!!G.lyon,!!G.e404,!!G.http,(A('ph')||[]).length>=PH.length]},
+ hint:'L’ordre d’une URL : protocole, puis nom de domaine, puis chemin. Pour une 404, demande une page qui n’existe pas (la météo sur Mars ?). Pour les pièges, lis le nom de domaine juste avant le premier « / ».',
+ quiz:[{q:'Qui envoie la requête HTTP ?',o:['le serveur','le navigateur de la tablette (le client)','le nom de domaine'],a:1,ex:'Le navigateur est le client : c’est lui qui demande la page au serveur.'},
+  {q:'Une erreur 404 signifie que…',o:['le serveur est éteint','la page demandée (le chemin) n’existe pas sur le serveur','Internet est coupé'],a:1,ex:'Le serveur a bien répondu, mais il n’a pas trouvé la ressource demandée.'},
+  {q:'Le cadenas https garantit…',o:['que le site est honnête','que les échanges entre le navigateur et le serveur sont chiffrés','que le site n’a pas de cookies'],a:1,ex:'Le https protège le trajet des données. Un site piège peut très bien avoir un cadenas !'}],
+ note:['Une URL = <b>protocole</b> + <b>nom de domaine</b> + <b>chemin</b> (ex. : https:// + www.meteofrance.com + /previsions/lyon).','Le <b>client</b> (navigateur) envoie une <b>requête HTTP</b> au <b>serveur</b>, qui renvoie le code HTML et CSS de la page.','Erreur <b>404</b> = page introuvable. <b>HTTPS</b> = échanges chiffrés, mais pas une preuve d’honnêteté.','Pour repérer un piège : lire le <b>nom de domaine</b>, juste avant le premier « / ».']},
+{t:'Le labo des boîtes',goal:'Comprendre comment fonctionne le HTML : des boîtes qu’on ouvre, qu’on remplit, qu’on ferme et qu’on range les unes dans les autres.',
+ act:()=>`<div class="card cours"><span class="tag">Mini-cours</span><h3>Le HTML, ce sont des boîtes</h3>
+ <p>Chaque <b>balise</b> est une boîte. <code>&lt;li&gt;</code> <b>ouvre</b> la boîte, <code>&lt;/li&gt;</code> la <b>ferme</b>, et le contenu se trouve entre les deux. Les boîtes se rangent les unes dans les autres : une liste <code>&lt;ul&gt;</code> contient des éléments <code>&lt;li&gt;</code>, et toute la page est rangée dans la grande boîte <code>&lt;body&gt;</code>.</p>
+ <div class="bx" style="--c:#0c7f8b;touch-action:auto"><span class="lab">&lt;ul&gt;</span><div class="kids"><div class="bx leaf" style="--c:#d97000;cursor:default;touch-action:auto"><span class="lab">&lt;li&gt;</span><span class="tx">Internet</span><span class="lab">&lt;/li&gt;</span></div><div class="bx leaf" style="--c:#d97000;cursor:default;touch-action:auto"><span class="lab">&lt;li&gt;</span><span class="tx">Le Web</span><span class="lab">&lt;/li&gt;</span></div></div><span class="lab">&lt;/ul&gt;</span></div></div>
+ <div class="card"><span class="tag">Découvrir · partie 1</span><h3>Construis la page en rangeant les boîtes</h3><div id="lab"></div></div>
+ <div class="card"><span class="tag">Découvrir · partie 2</span><h3>Ferme les boîtes dans le bon ordre</h3><div id="clg"></div></div>`,
+ post:()=>{rLab();rCl()},
+ gl:['Construis une page identique au modèle','Ferme les deux séries de boîtes dans le bon ordre'],
+ goals:()=>[labOK(),!!cl().done],
+ hint:'Range d’abord <h1>, <p> et <ul> dans <body>, dans cet ordre. Les <li> vont dans <ul>, et le lien <a> va dans le <li> vide. Pour fermer : toujours la boîte la plus à l’intérieur d’abord.',
+ quiz:[{q:'Dans <code>&lt;p&gt;Bonjour &lt;strong&gt;toi&lt;/strong&gt;&lt;/p&gt;</code>, quelle boîte est rangée dans l’autre ?',o:['strong est dans p','p est dans strong','elles sont côte à côte'],a:0,ex:'p s’ouvre en premier et se ferme en dernier : il contient strong.'},
+  {q:'Quel code est bien imbriqué ?',o:['<code>&lt;ul&gt;&lt;li&gt;Lyon&lt;/ul&gt;&lt;/li&gt;</code>','<code>&lt;ul&gt;&lt;li&gt;Lyon&lt;/li&gt;&lt;/ul&gt;</code>','<code>&lt;ul&gt;&lt;/li&gt;Lyon&lt;li&gt;&lt;/ul&gt;</code>'],a:1,ex:'La dernière boîte ouverte (li) est la première fermée.'}],
+ note:['En HTML, chaque <b>balise</b> est une boîte : <b>&lt;balise&gt;</b> ouvre, <b>&lt;/balise&gt;</b> ferme, le contenu est entre les deux.','Les boîtes se rangent les unes dans les autres sans se chevaucher : <b>la dernière ouverte est la première fermée</b>.','<b>&lt;h1&gt;</b> titre · <b>&lt;p&gt;</b> paragraphe · <b>&lt;ul&gt;</b> liste · <b>&lt;li&gt;</b> élément de liste · <b>&lt;a href="…"&gt;</b> lien.']},
+{t:'Réparer et bidouiller le vrai code',goal:'Corriger un vrai code HTML, puis le modifier pour voir par l’essai ce que chaque changement provoque.',
+ act:m3,post:prev3,
+ gl:['Répare le code : plus aucune alerte ⚠ dans la console','Remplace le titre de l’onglet par vos prénoms','Ajoute un thème à la liste (une nouvelle ligne <li>…</li>)','Transforme « Internet » en lien vers https://fr.wikipedia.org/wiki/Internet','Mets un autre mot en gras avec <strong>…</strong>'],
+ goals:g3,
+ hint:'Lis la console : elle donne le numéro de ligne. Une balise fermante s’écrit </nom>. Lignes 7, 8 et 11 : referme les boîtes dans l’ordre inverse de leur ouverture. Pour un lien : <a href="adresse">texte</a>.',
+ quiz:[{q:'Le texte entre <code>&lt;title&gt;</code> et <code>&lt;/title&gt;</code> s’affiche…',o:['en gros dans la page','dans l’onglet du navigateur','nulle part'],a:1,ex:'Tu l’as vu en changeant le titre : il apparaît dans l’onglet.'},
+  {q:'Au départ, la liste s’affichait en gros et en gras. Pourquoi ?',o:['la boîte &lt;h2&gt; n’était pas fermée : la liste était rangée dedans','le CSS était faux','la tablette avait un bug'],a:0,ex:'Une boîte non fermée « avale » tout ce qui suit.'},
+  {q:'Dans <code>&lt;a href="https://fr.wikipedia.org"&gt;Le web&lt;/a&gt;</code>, le texte cliquable est…',o:['https://fr.wikipedia.org','Le web','a href'],a:1,ex:'href donne l’adresse cible ; le texte entre les balises est le libellé cliquable.'}],
+ note:['Le navigateur lit le code HTML de haut en bas : <b>une boîte mal fermée peut changer toute la page</b>.','<b>&lt;title&gt;</b> = texte de l’onglet · <b>&lt;strong&gt;</b> = mot important (gras).','Un lien : <b>&lt;a href="adresse cible"&gt;texte cliquable&lt;/a&gt;</b>.']},
+{t:'L’atelier du style',goal:'Comprendre les codes couleur, puis prendre la main sur la feuille de style CSS pour créer ton propre design.',
+ act:m4,post:()=>{updColor();prev4()},
+ gl:['Retrouve les 3 couleurs du labo','Change la couleur de fond de la page (dans body)','Donne une nouvelle couleur au grand titre h1 (avec un code #…)','La ligne « La photographie numérique » devrait être orange et en gras, mais la règle selection { … } ne marche pas. Trouve l’erreur et répare-la.','Centre le grand titre (text-align: center;)'],
+ goals:()=>[(A('cr')||0)>=TARG.length,...T4.map(Boolean)],
+ hint:'Jaune = rouge à fond + vert à fond. Pour .selection, il manque un signe devant le nom de la classe (regarde le titre de l’objectif !). Pour centrer, ajoute text-align: center; dans le bloc h1.',
+ quiz:[{q:'Quelle couleur donne <code>#00FF00</code> ?',o:['rouge','vert','bleu'],a:1,ex:'RR = 00 (rouge éteint), VV = FF (vert à fond), BB = 00 (bleu éteint).'},
+  {q:'Pourquoi écrit-on <code>.selection</code> avec un point ?',o:['pour viser seulement les éléments qui ont class="selection"','c’est une faute de frappe','pour mettre en gras'],a:0,ex:'Sans point, le CSS cherche une balise &lt;selection&gt;, qui n’existe pas.'},
+  {q:'Le contenu d’une page est écrit en…, son apparence en…',o:['HTML / CSS','CSS / HTML','HTTP / HTML'],a:0,ex:'HTML = le contenu rangé dans des boîtes ; CSS = l’habillage.'}],
+ note:['Le <b>CSS</b> décrit l’apparence : <b>sélecteur { propriété: valeur; }</b>, ex. : h1 { color: red; }.','Une couleur = un mélange de lumière <b>rouge, verte, bleue</b> : <b>#RRVVBB</b> (00 = éteint, FF = à fond).','Un <b>point</b> devant un nom (<b>.selection</b>) vise une <b>classe</b> : seulement les éléments qui ont class="selection".']},
+{t:'Les coulisses du moteur',goal:'Voir travailler les robots d’un moteur de recherche, comprendre comment il classe les pages, et jouer avec le PageRank.',
+ act:()=>{const vis=crawled();return `<div class="card"><span class="tag">Découvrir · partie 1</span><h3>Dans les coulisses d’un moteur</h3>
+ <p class="lead">Lance les robots (crawlers) : ils explorent le Web en suivant les liens et rangent les mots-clés de chaque page dans l’index. Ensuite, fais une recherche.</p>
+ <div class="stages" id="stg"></div>
+ <div class="engine"><div class="scene" id="web">${webSvg(vis)}</div><div class="idx" id="idx">${idxHtml(vis)}</div></div>
+ <div class="row"><button class="main" data-act="crawl" ${A('crawl')?'disabled':''}>${A('crawl')?'Exploration terminée':'Lancer les robots'}</button></div>
+ <div class="q"><p>Fais une recherche :</p><div class="row">${['escalade','chaussons','Lyon'].map(w=>`<button class="chip" data-act="srch" data-w="${w}" ${A('crawl')?'':'disabled'}>🔍 ${w}</button>`).join('')}</div></div>
+ <div id="res5"></div></div>
+ <div class="card"><span class="tag">Découvrir · partie 2</span><h3>Remets les étapes dans l’ordre</h3><p class="lead">Touche les étapes de la première à la dernière (touche à nouveau pour retirer).</p><div class="ordl" id="ord5"></div></div>
+ <div class="card cours"><span class="tag">Mini-cours</span><h3>Le PageRank : un concours de popularité</h3>
+ <p>Pour classer les pages, Google a inventé le <b>PageRank</b>. L’idée : <b>chaque lien vers une page est un vote</b> pour elle. Mais tous les votes ne se valent pas : <b>le vote d’une page populaire compte plus</b> que celui d’une page inconnue. Sur le schéma, plus un site est populaire, plus son cercle est gros.</p></div>
+ <div class="card"><span class="tag">Découvrir · partie 3</span><h3>Défi : fais monter le blog de Léa</h3><p class="lead">Le blog de Léa (A, en orange) est mal classé. Tu peux ajouter <b>2 liens seulement</b>. Fais-le monter à la 2e place du classement (ou mieux) !</p><div id="pr"></div></div>`},
+ post:()=>{stage(A('crawl')?-1:null,A('crawl')?[0,1]:[]);rOrd();$('pr').innerHTML=prInner()},
+ gl:['Lance les robots et observe l’index se remplir','Fais au moins 2 recherches différentes','Remets les 5 étapes dans l’ordre','Fais monter le blog de Léa à la 2e place du PageRank'],
+ goals:()=>[!!A('crawl'),(A('srch')||[]).length>=2,(A('o5')||[]).join('')==='EIRCA',!!A('prWin')],
+ hint:'Pour le PageRank : un lien venant de C (le plus gros cercle) vaut bien plus qu’un lien venant de B ou E.',
+ quiz:[{q:'À quoi servent les robots (crawlers) ?',o:['à explorer le Web en suivant les liens','à afficher la publicité','à écrire les pages'],a:0,ex:'Ils passent de lien en lien et envoient le contenu des pages à l’index.'},
+  {q:'Pourquoi la Boutique n’apparaît-elle jamais dans les résultats ?',o:['elle ne parle pas de chaussons','aucun lien ne mène à elle : les robots ne l’ont pas trouvée','elle a payé pour être cachée'],a:1,ex:'Sans lien entrant, une page est invisible pour les robots.'},
+  {q:'Un résultat marqué « Sponsorisé » est en haut parce que…',o:['c’est le plus populaire','il a payé (référencement payant)','c’est le plus fiable'],a:1,ex:'Le référencement payant n’a rien à voir avec la qualité de la page.'}],
+ note:['<b>Schématise</b> : robots (crawlers) → indexation des mots-clés → requête → classement → résultats.','<b>PageRank</b> : un lien = un vote ; le vote d’une page populaire compte plus. Une page sans lien entrant est invisible.','Référencement <b>naturel</b> (SEO) ≠ référencement <b>payant</b> (sponsorisé).']},
+{t:'Cookies et pistage',goal:'Voir comment un cookie tiers te suit de site en site, puis reprendre la main sur tes traces.',
+ act:()=>`<div class="card"><span class="tag">Découvrir · partie 1</span><h3>Le pisteur invisible</h3><p class="lead">Tu es Yanis. Visite les 3 sites dans l’ordre (Météo, Grimpe Mag, puis Shoes Shop) et regarde à droite ce que la régie publicitaire <b>pubtrack.com</b> apprend sur toi.</p><div id="ck6"></div></div>
+ <div class="card"><span class="tag">Découvrir · partie 2</span><h3>La bannière de cookies</h3><p class="lead">Fais le choix qui protège le mieux ta vie privée.</p><div id="ban6">${banInner()}</div></div>`,
+ post:rCk,
+ gl:['Visite les 3 sites et observe ce que pubtrack.com apprend','Fais apparaître la publicité ciblée sur Shoes Shop','Bloque les cookies tiers, efface tout, puis revisite Shoes Shop : plus de pistage !','Fais un choix protecteur dans la bannière'],
+ goals:()=>{const K=ck();return[!!K.g[0],!!K.g[1],!!K.g[2],['continue','custom-ok'].includes(A('m6choice'))]},
+ hint:'Visite Météo, puis Grimpe Mag, puis Shoes Shop pour voir la pub ciblée. Ensuite coche « Bloquer les cookies tiers », appuie sur « Effacer », puis revisite Shoes Shop. Dans la bannière, « Tout accepter » n’est pas le bon choix…',
+ quiz:[{q:'Un cookie, c’est…',o:['un virus','un petit fichier texte enregistré par le navigateur lors de la visite d’un site','un programme espion qui lit tes photos'],a:1,ex:'Un cookie ne contient que du texte, comme ville=Lyon.'},
+  {q:'pubtrack.com dépose un cookie alors que tu visites grimpe-mag.fr. C’est un cookie…',o:['du site visité','tiers','de sécurité'],a:1,ex:'« Tiers » = déposé par un autre domaine que le site visité. C’est lui qui te suit de site en site.'},
+  {q:'En France, refuser les cookies doit être…',o:['aussi facile que les accepter','impossible','payant'],a:0,ex:'C’est une règle imposée par la CNIL.'}],
+ note:['<b>Cookie</b> = petit fichier texte enregistré par le navigateur lors de la visite d’un site.','<b>Cookie tiers</b> = déposé par un autre domaine (régie publicitaire, réseau social) : il suit l’internaute de site en site pour cibler la publicité.','Se protéger : refuser ou personnaliser (CNIL : refuser aussi facile qu’accepter), bloquer les cookies tiers, <b>Ctrl + Shift + Suppr</b>.']}];
+
+function rOrd(){const o=A('o5')||[],el=$('ord5');if(!el)return;el.innerHTML=ORD.map(([id,t])=>{const p=o.indexOf(id);return `<button type="button" class="${p>=0?'on':''}" data-act="ord" data-id="${id}"><i>${p>=0?p+1:''}</i><span>${esc(t)}</span></button>`}).join('')+(o.length===5&&o.join('')!=='EIRCA'?'<div class="fb err">Pas encore le bon ordre. Repense à l’animation : que font les robots en premier ?</div>':o.join('')==='EIRCA'?'<div class="fb ok">C’est le bon ordre !</div>':'')}
+async function crawl(){if(crawl.busy||A('crawl'))return;crawl.busy=1;const vis=new Set();stage(0);
+ const rb=$('robot'),idx=$('idx');let px=PG[0].x,py=PG[0].y;
+ for(const id of PATH){if(!$('robot'))return crawl.busy=0;const p=pgOf(id);const x0=px,y0=py;await tween(700,k=>rb.setAttribute('transform',`translate(${x0+(p.x-x0)*k},${y0+(p.y-y0)*k})`));px=p.x;py=p.y;
+  if(!vis.has(id)){vis.add(id);const r=$('n'+id);if(r)r.querySelector('rect').style.fill='#36c8d7';stage(1,[0]);idx.innerHTML=idxHtml(vis);await wait(450);stage(0)}}
+ S.ans.crawl=1;save();crawl.busy=0;stage(-1,[0,1]);toast('Exploration terminée : l’index est prêt !');
+ const b=document.querySelector('[data-act=crawl]');if(b){b.disabled=true;b.textContent='Exploration terminée'}document.querySelectorAll('[data-act=srch]').forEach(x=>x.disabled=false);
+ $('res5').innerHTML='<div class="fb info">Regarde la Boutique : elle est restée blanche. Aucun lien ne mène à elle… les robots ne l’ont jamais trouvée !</div>';updGoals(4)}
+async function search(w){if(search.busy)return;search.busy=1;const vis=crawled();stage(2,[0,1]);$('res5').innerHTML=`<div class="fb info">Requête envoyée au serveur du moteur : « ${w} »…</div>`;await wait(700);
+ $('idx').innerHTML=idxHtml(vis,w);stage(3,[0,1,2]);await wait(800);
+ const ps=PG.filter(p=>vis.has(p.id)&&p.k.includes(w)).sort((a,b)=>inc(b.id)-inc(a.id));stage(4,[0,1,2,3]);
+ $('res5').innerHTML=`<p><b>Résultats pour « ${w} »</b> <span class="lead">(classés par popularité : nombre de liens entrants)</span></p><div class="results">${ps.map((p,i)=>`<div><span>${i+1}. ${esc(p.n)}</span><span class="lead">${inc(p.id)} lien${inc(p.id)>1?'s':''} entrant${inc(p.id)>1?'s':''}</span></div>`).join('')}</div>${w==='chaussons'?'<div class="fb info">La Boutique vend des chaussons… mais elle n’apparaît pas : aucun lien ne mène à elle, les robots ne l’ont jamais visitée.</div>':''}`;
+ const s=A('srch')||[];if(!s.includes(w))S.ans.srch=[...s,w];save();search.busy=0;updGoals(4)}
+
+/* =========================================================
+   BOSS
+   ========================================================= */
+const DOS=[
+{k:'A',t:'Économie — « Si c’est gratuit… »',d:'La bannière de la mission 6 annonce 312 partenaires. Un site gratuit doit quand même payer ses serveurs et ses journalistes : il vend des espaces publicitaires. Une publicité ciblée sur tes goûts (comme celle de pubtrack.com) se vend plus cher qu’une publicité au hasard.',
+ q:['Combien d’entreprises peuvent recevoir des informations sur Yanis ?','Quel est le rôle des cookies tiers dans ce modèle économique ?','Serais-tu prêt·e à payer 2 € par mois pour un site sans publicité ni pistage ?'],c:v=>/312/.test(v),kw:['cookie','tiers','publicit','cibl','donnee','gratuit','partenaire','pist']},
+{k:'B',t:'Géopolitique — Qui décide de ce que tu vois ?',d:'En septembre 2026, Google, entreprise américaine, traite environ 88 % des recherches faites en France. Le moteur français Qwant en traite moins de 1 %, Bing environ 5 %. (Source : StatCounter)',
+ q:['Relève la part de Google et celle de Qwant.','Si un seul moteur classe presque toutes les pages, quel pouvoir a son algorithme sur ce que lisent les Français ?','L’Europe devrait-elle financer son propre moteur de recherche ?'],c:v=>/88/.test(v),kw:['algorithme','classe','pagerank','referencement','moteur','resultat','visible','robot']},
+{k:'C',t:'Environnement — Le Web a un poids',d:'Chaque page que tu demandes est envoyée par un serveur allumé jour et nuit, dans un centre de données qu’il faut refroidir. En 2024, ces centres ont consommé environ 1,5 % de l’électricité mondiale. Avec l’intelligence artificielle, cette consommation devrait plus que doubler d’ici 2030, pour atteindre à peu près la consommation électrique actuelle du Japon. (Source : Agence internationale de l’énergie)',
+ q:['Relève la part de 2024 et l’évolution prévue pour 2030.','En reprenant le trajet client → serveur de la mission 1, explique pourquoi regarder une vidéo consomme de l’électricité loin de chez toi.','Faut-il limiter certains usages (vidéos qui se lancent toutes seules, IA utilisée pour tout) ?'],c:v=>/1[,.]5/.test(v)||/double|2030/.test(v),kw:['serveur','requete','client','centre','electricit','http','donnees']},
+{k:'D',t:'Société — Visible ne veut pas dire vrai',d:'Un site peut apparaître en haut des résultats parce qu’il a payé, ou parce qu’il maîtrise bien le référencement. Une fausse information très partagée reçoit beaucoup de liens. Et des IA apprennent à écrire et à dessiner à partir de textes et d’images publiés sur le Web, souvent sans l’accord de leurs auteurs.',
+ q:['Cite deux façons d’apparaître en première position.','Pourquoi une fausse information peut-elle être bien classée ? Donne un réflexe pour vérifier une information.','Une IA a-t-elle le droit d’apprendre à partir d’œuvres publiées en ligne sans demander l’autorisation des auteurs ?'],c:v=>/pa(y|ie)|sponsor/.test(v)&&/seo|referencement|mots/.test(v),kw:['lien','popularit','pagerank','source','verifi','croise','auteur','propriete']}];
+const STG=[['1. Constater','Je relève une information précise du dossier.',30],['2. Expliquer','Je fais le lien avec une notion des missions (au moins un mot du cours).',40],['3. Mon avis','« Je pense que… car… »',50],['4. Contre-argument','« On pourrait me répondre que… »',30]];
+function crit(){const d=DOS.find(x=>x.k===A('bd'));if(!d)return[0,0,0,0];const v=[0,1,2,3].map(i=>norm(A('bq'+i)));
+ return [v[0].length>=6&&d.c(v[0]),v[1].length>=30&&d.kw.some(k=>v[1].includes(k)),v[2].length>=30&&/\b(car|parce que|puisque|donc)\b/.test(v[2]),v[3].length>=25&&/(mais|cependant|pourtant|toutefois|on pourrait|certains|d'autres|d’autres)/.test(v[3])]}
+function renderCrit(){const c=crit(),el=$('crit');if(el)el.innerHTML=STG.map((s,i)=>`<span class="${c[i]?'y':''}">${c[i]?'✓':'○'} ${s[0]} (+${s[2]} XP)</span>`).join('')}
+
+/* =========================================================
+   VIEWS
+   ========================================================= */
+function hud(){const x=xp(),li=lvlOf(x),nx=LV[li+1],base=LV[li][0],pct=nx?((x-base)/(nx[0]-base))*100:100;
+ $('hud').innerHTML=`<div class="who">${esc(A('names')||'Agence WebRescue')}<small>Niv. ${li+1} · ${LV[li][1]}</small></div>
+ <div class="xp"><div class="row"><span>${x} XP</span><span>${nx?`prochain niveau : ${nx[0]} XP`:'niveau maximum !'}</span></div><div class="xpbar" role="progressbar" aria-valuenow="${x}" aria-valuemin="0" aria-valuemax="800"><i style="width:${Math.min(100,pct)}%"></i></div></div>
+ <div class="jk" title="Jokers restants">Jokers : ${'◆'.repeat(2-sum(S.jok))}${'◇'.repeat(sum(S.jok))}</div>
+ <div class="pw" aria-label="Mot de passe">${[...PW].map((c,i)=>`<span class="${S.done[i]?'on':''}">${S.done[i]?c:'?'}</span>`).join('')}</div>`;
+ if(li>S.lvl){S.lvl=li;save();setTimeout(()=>toast(`Niveau ${li+1} débloqué : ${LV[li][1]} !`),900)}}
+function vHome(){return `<div class="card"><span class="tag">2nde SNT · Chapitre 3 · Le Web</span><h1>Opération 404</h1>
+ <p><b>Alerte rouge.</b> Le site « Les SNT au lycée » affiche une <i>Erreur 404</i> et son serveur est verrouillé par un <b>mot de passe de 6 lettres</b>. Ton binôme et toi êtes les nouveaux stagiaires de l’agence WebRescue. Chaque mission réussie vous donne une lettre. Les 6 lettres trouvées, vous affrontez le <b>Boss final</b>.</p></div>
+ <div class="card"><h3>Chaque mission se joue en 3 temps</h3>
+ <div class="phases"><div>① Découvrir<small>Manipule, teste, trompe-toi : c’est fait pour !</small></div><div>② Comprendre<small>Quelques questions pour vérifier</small></div><div>③ Noter<small>Tu notes l’essentiel sur ta feuille</small></div></div>
+ <ul class="memo"><li>Activité réussie : <b>+50 XP</b>. Questions réussies : <b>+50 XP</b> et tu passes à la prise de notes. Mission validée : <b>une lettre</b> du mot de passe.</li>
+ <li>En binôme, cours fermé. Fais les missions dans l’ordre, de 1 à 6.</li>
+ <li>Bloqués ? Vous avez <b>2 jokers</b> pour toute la séance : un joker affiche un indice (<b>−20 XP</b>).</li>
+ <li><b>Mode furtif :</b> on chuchote. Si la classe reste calme, le prof donne un code bonus : <b>+50 XP</b>.</li></ul></div>
+ <div class="card"><label for="nm"><h3>Vos prénoms</h3></label><input id="nm" type="text" data-k="names" placeholder="Ex. : Inès & Lucas" value="${esc(A('names')||'')}" autocomplete="off"><button class="go" data-go="map">${sum(S.done)||sum(S.act)?'Reprendre la mission':'Commencer la mission'} →</button></div>`}
+function vMap(){return `<div><h2>Tableau des missions</h2><p class="lead">Ordre conseillé : de 1 à 6. Chaque mission rapporte une lettre du mot de passe.</p></div>
+ <div class="grid">${M.map((m,i)=>`<button class="mcard${S.done[i]?' done':''}" data-go="m${i}"><span class="tag">Mission ${i+1}</span><b>${m.t}</b><span class="st">${S.done[i]?`Validée ✓ · lettre ${PW[i]}`:S.quiz[i]?'Reste : noter sur ta feuille':S.act[i]?'Reste : les questions':'À faire'}</span></button>`).join('')}
+ <button class="mcard boss" data-go="boss"><span class="tag">Boss final</span><b>Le Conseil du Web</b><span class="st">${S.bossDone?`Terminé · ${S.boss} XP`:S.unl?'Débloqué':sum(S.done)===6?'Entre le mot de passe !':'Verrouillé'}</span></button></div>
+ <div class="actions"><button data-go="home">← Accueil</button><button data-go="end">Mon rapport de mission</button></div>`}
+function phases(i){const st=[S.act[i],S.quiz[i],S.done[i]],now=st.indexOf(0);return `<div class="phases">${['① Découvrir','② Comprendre','③ Noter'].map((n,j)=>`<div class="${st[j]?'ok':j===now?'now':''}">${st[j]?'✓ ':''}${n}<small>${['Manipule et teste','Questions de fin de mission','Sur ta feuille de notes'][j]}</small></div>`).join('')}</div>`}
+function goalsHtml(i){const g=M[i].goals();return M[i].gl.map((l,j)=>`<li class="${g[j]?'ok':''}"><b>${g[j]?'✓':j+1}</b><span>${esc(l)}</span></li>`).join('')}
+function quizHtml(i){const m=M[i];if(!S.act[i])return `<div class="card locked"><h3>② Comprendre</h3><p class="lead">Termine d’abord tous les objectifs de l’activité pour débloquer les questions.</p></div>`;
+ return `<div class="card"><span class="tag">② Comprendre</span><h3>Questions de fin de mission</h3>${m.quiz.map((q,j)=>{const a=A(`q${i}_${j}`);const ok=a!=null&&+a===q.a;
+ return `<div class="q"><p>${q.q}</p><div class="chips">${q.o.map((o,k)=>`<button type="button" class="chip${a!=null&&+a===k?(ok?' ok':' no'):''}" data-act="qa" data-i="${i}" data-j="${j}" data-o="${k}" ${ok?'disabled':''}>${o}</button>`).join('')}</div>${a!=null?`<div class="qex ${ok?'ok':'no'}">${ok?'✓ '+q.ex:'Pas tout à fait… réessaie.'}</div>`:''}</div>`}).join('')}</div>`}
+function noteHtml(i){const m=M[i];if(!S.quiz[i])return `<div class="card locked"><h3>③ Noter</h3><p class="lead">Réponds juste aux questions pour débloquer la prise de notes.</p></div>`;
+ return `<div class="card notecard"><span class="tag">③ Noter</span><h3>Sur ta feuille, note l’essentiel</h3><ul class="memo">${m.note.map(n=>`<li>${n}</li>`).join('')}</ul>
+ ${S.done[i]?`<div class="fb ok">Mission validée ✓ — lettre <b>${PW[i]}</b> débloquée.</div>`:`<label class="check"><input type="checkbox" data-act="noted" data-i="${i}" ${S.noted[i]?'checked':''}> C’est noté sur ma feuille</label><div><button class="main" data-act="finish" data-i="${i}" ${S.noted[i]?'':'disabled'}>Valider la mission</button></div>`}</div>`}
+function vMission(i){const m=M[i];return `<div><span class="tag">Mission ${i+1} sur 6</span><h2>${m.t}</h2><p class="lead">${m.goal}</p></div>
+ <div id="ph">${phases(i)}</div>
+ <div class="card"><span class="tag">① Découvrir</span><h3>Tes objectifs</h3><ul class="tasks" id="goals">${goalsHtml(i)}</ul>
+ <div id="jkz">${jokerHtml(i)}</div></div>
+ ${m.act()}
+ <div id="qn">${quizHtml(i)}${noteHtml(i)}</div>
+ <div class="actions"><button data-go="map">← Missions</button>${i<5?`<button class="go" data-go="m${i+1}">Mission ${i+2} →</button>`:`<button class="go" data-go="boss">Boss final →</button>`}</div>`}
+function jokerHtml(i){return S.jok[i]?`<div class="hint"><b>Joker :</b> ${esc(M[i].hint)}</div>`:S.act[i]?'':`<div><button data-act="joker" data-i="${i}" ${sum(S.jok)>=2?'disabled':''}>Bloqués ? Utiliser un joker (−20 XP)</button></div>`}
+function updGoals(i){if(cur()!==i||!$('goals'))return;$('goals').innerHTML=goalsHtml(i);
+ if(!S.act[i]&&M[i].goals().every(Boolean)){S.act[i]=1;save();hud();toast('Activité réussie : +50 XP ! Passe aux questions.');$('qn').innerHTML=quizHtml(i)+noteHtml(i);$('ph').innerHTML=phases(i);$('jkz').innerHTML=jokerHtml(i)}}
+function vBoss(){if(!S.unl)return `<div><span class="tag">Boss final</span><h2>Le Conseil du Web</h2></div>
+ <div class="card"><p>Entre le <b>mot de passe du serveur</b> (les 6 lettres des missions, dans l’ordre), ou le code donné par le prof.</p>
+ <input type="text" id="pwin" autocomplete="off" autocapitalize="characters" placeholder="Mot de passe" aria-label="Mot de passe"><button class="main" data-act="unlock">Déverrouiller</button><div id="fbu"></div></div>
+ <div class="actions"><button data-go="map">← Missions</button></div>`;
+ const d=DOS.find(x=>x.k===A('bd'));
+ return `<div><span class="tag">Boss final</span><h2>Le Conseil du Web</h2><p class="lead">Le serveur est rouvert ! Avant de remettre le site en ligne, le Conseil veut savoir si tu sais réfléchir aux conséquences du Web sur le monde. Choisis un dossier (ou celui que le prof t’attribue).</p></div>
+ <div class="card">${chips('bd',DOS.map(x=>[x.k,`${x.k} · ${x.t}`]))}</div>
+ ${d?`<div class="card"><h3>Dossier ${d.k} · ${d.t}</h3><div class="doc"><p>${esc(d.d)}</p><ol class="memo">${d.q.map(q=>`<li>${esc(q)}</li>`).join('')}</ol></div>
+ ${STG.map((s,i)=>`<div class="q"><p>${s[0]} <span class="lead">· ${s[1]}</span></p>${txt('bq'+i,i===2?'Je pense que… car…':i===3?'On pourrait me répondre que…':'…',3)}</div>`).join('')}
+ <div class="crit" id="crit"></div>
+ <div class="actions"><button class="main" data-act="boss">Présenter au Conseil</button></div>${S.bossDone?`<div class="fb ok">Le Conseil t’accorde ${S.boss} XP sur 150. Tu peux encore améliorer tes réponses.</div>`:''}</div>`:''}
+ <div class="actions"><button data-go="map">← Missions</button><button class="go" data-go="end">Mon rapport de mission →</button></div>`}
+function vEnd(){const x=xp(),li=lvlOf(x);
+ const b=[[sum(S.jok)===0&&sum(S.done)>0,'Zéro joker'],[sum(S.act)===6,'Explorateur·rice : 6 activités'],[S.unl&&sum(S.done)===6,'Mot de passe trouvé'],[crit()[3]&&S.bossDone,'Argument + contre-argument']];
+ return `<div class="card"><span class="tag">Rapport de mission · ${esc(A('names')||'')}</span><div class="big">${x} XP</div><h2>Niveau ${li+1} · ${LV[li][1]}</h2>
+ <p>Missions validées : ${sum(S.done)}/6 · Jokers utilisés : ${sum(S.jok)} · Boss : ${S.boss}/150</p>
+ <div class="badges">${b.map(([o,n])=>`<span class="badge ${o?'on':''}">${o?'✓':'○'} ${n}</span>`).join('')}</div></div>
+ <div class="card"><h3>Bonus de classe</h3><p class="lead">Si la classe est restée en mode furtif, le prof donne un code.</p>${S.bonus?'<div class="fb ok">Bonus de classe : +50 XP</div>':`<input type="text" id="bonin" autocomplete="off" autocapitalize="characters" placeholder="Code bonus" aria-label="Code bonus"><button data-act="bonus">Valider le code</button><div id="fbb"></div>`}</div>
+ <div class="card notecard"><h3>Tout ce que tu dois avoir sur ta feuille</h3><ol class="memo">${M.flatMap(m=>m.note).map(n=>`<li>${n}</li>`).join('')}</ol></div>
+ <div class="actions"><button data-go="map">← Missions</button><button data-go="boss">Boss final</button></div>`}
+function render(){hud();const v=S.view,app=$('app');
+ app.innerHTML=v==='home'?vHome():v==='map'?vMap():v==='boss'?vBoss():v==='end'?vEnd():vMission(+v.slice(1));
+ const i=cur();if(i>=0){const p=M[i].post;p&&p();updGoals(i)}if(v==='boss')renderCrit();
+ app.insertAdjacentHTML('beforeend',`<div class="foot"><button data-act="reset">Réinitialiser la tablette</button></div>`)}
+function go(v){S.view=v;SEL=null;PSEL=null;save();render();window.scrollTo({top:0})}
+
+/* =========================================================
+   EVENTS
+   ========================================================= */
+const app=$('app');let DR=null,skipClick=false;
+function dropAt(x,y){const el=document.elementFromPoint(x,y);if(!el)return null;const z=el.closest('[data-drop]');if(z)return{id:z.dataset.drop,el:z};const p=el.closest('#pal');return p?{id:'pal',el:p}:null}
+app.addEventListener('pointerdown',e=>{const p=e.target.closest('#lab [data-pid]');if(!p||e.button>0)return;DR={id:p.dataset.pid,x:e.clientX,y:e.clientY,m:false,el:p}});
+addEventListener('pointermove',e=>{if(!DR)return;if(!DR.m){if(Math.hypot(e.clientX-DR.x,e.clientY-DR.y)<10)return;DR.m=true;const r=DR.el.getBoundingClientRect(),g=DR.el.cloneNode(true);g.classList.add('ghost');g.style.width=r.width+'px';document.body.appendChild(g);DR.g=g;DR.ox=DR.x-r.left;DR.oy=DR.y-r.top;DR.el.classList.add('dragging')}
+ e.preventDefault();if(e.clientY>innerHeight-70)scrollBy(0,14);else if(e.clientY<110)scrollBy(0,-14);DR.g.style.left=(e.clientX-DR.ox)+'px';DR.g.style.top=(e.clientY-DR.oy)+'px';document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));const t=dropAt(e.clientX,e.clientY);if(t)t.el.classList.add('over')},{passive:false});
+function endDrag(e,ok){if(!DR)return;const d=DR;DR=null;document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));if(!d.m)return;d.g.remove();d.el.classList.remove('dragging');skipClick=true;setTimeout(()=>skipClick=false,80);if(!ok)return;const t=dropAt(e.clientX,e.clientY);if(t)place(d.id,t.id)}
+addEventListener('pointerup',e=>endDrag(e,true));addEventListener('pointercancel',e=>endDrag(e,false));
+function labTap(e){if(skipClick)return true;const piece=e.target.closest('[data-pid]'),drop=e.target.closest('[data-drop]'),pal=e.target.closest('#pal');
+ if(SEL){if(piece&&piece.dataset.pid===SEL){SEL=null;rLab();return true}
+  if(drop){place(SEL,drop.dataset.drop);return true}
+  if(pal){if(placed().has(SEL)){place(SEL,'pal');return true}if(piece){SEL=piece.dataset.pid;rLab()}return true}}
+ if(piece){SEL=piece.dataset.pid;rLab();return true}return false}
+app.addEventListener('click',e=>{
+ if(e.target.closest('#lab')&&!e.target.closest('[data-act]')){labTap(e);return}
+ const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+ const c=e.target.closest('.chips[data-chip] .chip');if(c){const grp=c.parentElement,k=grp.dataset.chip;S.ans[k]=c.dataset.v;grp.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b===c));save();if(k==='bd')render();return}
+ const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,i=+b.dataset.i;
+ const T={
+  joker(){if(sum(S.jok)<2&&!S.jok[i]){S.jok[i]=1;save();hud();$('jkz').innerHTML=jokerHtml(i);toast('Joker utilisé : −20 XP')}},
+  qa(){const j=+b.dataset.j,o=+b.dataset.o;S.ans[`q${i}_${j}`]=o;save();
+   if(!S.quiz[i]&&M[i].quiz.every((q,jj)=>A(`q${i}_${jj}`)===q.a)){S.quiz[i]=1;save();hud();toast('Questions réussies : +50 XP ! Note l’essentiel sur ta feuille.')}
+   $('qn').innerHTML=quizHtml(i)+noteHtml(i);$('ph').innerHTML=phases(i)},
+  noted(){S.noted[i]=b.checked?1:0;save();const f=document.querySelector('[data-act=finish]');if(f)f.disabled=!b.checked},
+  finish(){if(!S.noted[i]||!S.quiz[i])return;S.done[i]=1;save();hud();toast(`Mission validée : lettre ${PW[i]} débloquée !`);$('qn').innerHTML=quizHtml(i)+noteHtml(i);$('ph').innerHTML=phases(i);if(sum(S.done)===6)setTimeout(()=>toast('Les 6 lettres sont trouvées : direction le Boss final !'),3000)},
+  tile(){const u=A('url')||[null,null,null],k=u.indexOf(null);if(k<0){toast('L’adresse est complète : touche un morceau pour l’enlever.');return}u[k]=b.dataset.id;S.ans.url=u;save();$('app').querySelector('.urlbar').innerHTML=urlSlots();b.disabled=true},
+  slot(){const u=A('url')||[null,null,null],n=+b.dataset.n,t=u[n];if(!t)return;u[n]=null;S.ans.url=u;save();$('app').querySelector('.urlbar').innerHTML=urlSlots();const tb=document.querySelector(`[data-act=tile][data-id="${t}"]`);if(tb)tb.disabled=false},
+  urlclear(){S.ans.url=[null,null,null];save();$('app').querySelector('.urlbar').innerHTML=urlSlots();document.querySelectorAll('[data-act=tile]').forEach(x=>x.disabled=false)},
+  send(){m1send()},
+  ph(){const p=A('ph')||[];if(p.length>=PH.length)return;S.ans.ph=[...p,+b.dataset.v];save();const y=scrollY;render();scrollTo(0,y)},
+  labreset(){S.ans.tree={body:[],ul:[],li2:[]};SEL=null;save();rLab()},
+  close(){const C=cl(),R=CL[C.r],exp=R[R.length-1-C.n],t=b.dataset.t;
+   if(t===exp){C.n++;if(C.n===R.length){if(C.r<CL.length-1){C.r++;C.n=0;toast('Série réussie ! Voici la suivante.')}else{C.done=1;toast('Toutes les boîtes sont bien fermées !')}}save();rCl()}
+   else{const m=$('clmsg');if(m)m.innerHTML=`<div class="fb err">Impossible ! La boîte &lt;${exp}&gt; est encore ouverte à l’intérieur de &lt;${t}&gt;. Les boîtes se chevaucheraient. On ferme toujours la <b>dernière boîte ouverte</b>.</div>`}},
+  reset3(){S.ans.m3code=INIT3;save();$('ed3').value=INIT3;prev3()},
+  reset4(){S.ans.m4css=INIT4;save();$('ed4').value=INIT4;prev4()},
+  snip(){const ta=$('ed4');const s=ta.selectionStart??ta.value.length,e2=ta.selectionEnd??s;ta.setRangeText('  '+b.dataset.s+'\n',s,e2,'end');ta.focus();S.ans.m4css=ta.value;save();prev4()},
+  crawl(){crawl()},srch(){search(b.dataset.w)},
+  ord(){const id=b.dataset.id,o=A('o5')||[];S.ans.o5=o.includes(id)?o.filter(x=>x!==id):[...o,id];save();rOrd();updGoals(4)},
+  node(){const n=b.dataset.n,add=A('prA')||[];if(add.length>=2&&!A('prWin')){toast('Tu as déjà ajouté 2 liens : annule pour réessayer.');return}
+   if(!PSEL){PSEL=n}else if(PSEL===n){PSEL=null}else{const L=[...PB,...add];if(L.some(l=>l[0]===PSEL&&l[1]===n))toast('Ce lien existe déjà !');else{S.ans.prA=[...add,[PSEL,n]];const r=pagerank([...PB,...S.ans.prA]),rk=Object.keys(r).sort((x,y)=>r[y]-r[x]);if(rk.indexOf('A')<=1)S.ans.prWin=1;save()}PSEL=null}
+   $('pr').innerHTML=prInner();updGoals(4)},
+  prreset(){S.ans.prA=[];PSEL=null;save();$('pr').innerHTML=prInner()},
+  visit(){const K=ck(),s=S6.find(x=>x.d===b.dataset.d);K.cur=s.d;K.first[s.d]=s.own;if(!K.block&&!K.int.includes(s.int))K.int.push(s.int);
+   if(['Lyon','escalade','chaussures'].every(x=>K.int.includes(x)))K.g[0]=1;
+   if(s.d==='shoes-shop.fr'&&K.int.includes('escalade')&&K.int.includes('Lyon'))K.g[1]=1;
+   if(s.d==='shoes-shop.fr'&&K.block&&K.clr&&!K.int.length)K.g[2]=1;save();rCk()},
+  block(){const K=ck();K.block=b.checked?1:0;if(!K.block)K.clr=0;save();rCk();toast(K.block?'Cookies tiers bloqués':'Cookies tiers autorisés')},
+  clear(){const K=ck();K.first={};K.int=[];K.cur=null;K.clr=K.block?1:0;save();rCk();toast('Historique et cookies effacés')},
+  ban(){const v=b.dataset.v;if(v==='custom')S.ans.m6open=1;else{S.ans.m6choice=v;S.ans.m6open=0}save();$('ban6').innerHTML=banInner();updGoals(5)},
+  bancustom(){S.ans.m6choice=(A('m6s1')==='off'&&A('m6s2')==='off'&&A('m6s0'))?'custom-ok':'custom-bad';S.ans.m6open=0;save();$('ban6').innerHTML=banInner();updGoals(5)},
+  unlock(){const v=($('pwin').value||'').trim().toUpperCase();if(v===PW||v===BOSS_CODE){S.unl=1;save();render();toast('Serveur déverrouillé !')}else $('fbu').innerHTML='<div class="fb err">Accès refusé. Vérifie les lettres dans le bandeau du haut.</div>'},
+  boss(){const c=crit(),pts=c.reduce((s,ok,j)=>s+(ok?STG[j][2]:0),0);S.boss=Math.max(S.boss,pts);S.bossDone=1;save();render();toast(`Le Conseil t’accorde ${pts} XP`)},
+  bonus(){if(($('bonin').value||'').trim().toUpperCase()===BONUS_CODE){S.bonus=1;save();render();toast('Bonus de classe : +50 XP')}else $('fbb').innerHTML='<div class="fb err">Code incorrect.</div>'},
+  reset(){$('modal').innerHTML=`<div class="modal"><div class="card"><h3>Tout effacer ?</h3><p>L’XP, les lettres et toutes les réponses de cette tablette seront perdues.</p><div class="actions"><button data-m="no">Annuler</button><button class="main" data-m="yes">Tout effacer</button></div></div></div>`}};
+ if(T[a])T[a]()});
+$('modal').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;if(b.dataset.m==='yes'){S=blank();save();render()}$('modal').innerHTML=''});
+function onInput(e){const el=e.target;if(el.dataset&&el.dataset.rgb!=null){const c=rgb();c[+el.dataset.rgb]=+el.value;save();updColor();return}
+ const k=el.dataset&&el.dataset.k;if(!k)return;S.ans[k]=el.value;save();
+ if(k==='m3code')prev3();else if(k==='m4css')prev4();else if(k.startsWith('bq'))renderCrit();else if(k==='names')hud()}
+app.addEventListener('input',onInput);
+app.addEventListener('keydown',e=>{if(e.key==='Tab'&&e.target.tagName==='TEXTAREA'&&(e.target.id==='ed3'||e.target.id==='ed4')){e.preventDefault();const t=e.target,s=t.selectionStart;t.setRangeText('  ',s,t.selectionEnd,'end');onInput({target:t})}});
+render();
+}
+</script>
+</body>
+</html>
