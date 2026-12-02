@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opération Pixel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Opération Pixel — TP autonome sur tablette, SNT 2nde, chapitre « La photographie numérique ».
+   Même moteur et même charte que « Opération 404 » : HUD, XP, jokers, 3 phases par mission, boss final. */
+:root{color-scheme:light dark;
+--bg:light-dark(#eefafb,#05262b);--panel:light-dark(#ffffff,#0b363d);--ink:light-dark(#08252a,#e6fbfd);
+--soft:light-dark(#4a6a70,#9cc7cd);--line:light-dark(#cfe9ec,#1d4f57);--tq:#36c8d7;--tqd:light-dark(#0c7f8b,#5fe0ec);
+--tql:light-dark(#dff5f7,#0f3e45);--red:#e3242b;--redl:light-dark(#fdecec,#4a1518);--org:#ff8a00;--orgl:light-dark(#fff4e5,#3b2a12);--ok:light-dark(#0f8a58,#3fd894);--okl:light-dark(#e3f6ec,#123d2c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Sora,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,44px);font-weight:800}h2{font-size:clamp(24px,3.4vw,30px);font-weight:800}h3{font-size:19px;font-weight:700}
+p{margin:0}
+button,select,input,textarea{font:inherit;color:var(--ink)}
+button{cursor:pointer;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--panel);padding:0 18px;font-weight:600;touch-action:manipulation}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.go{background:var(--tq);color:#06262b;border-color:var(--tq)}
+input[type=text],textarea{background:var(--panel);border:2px solid var(--line);border-radius:12px;min-height:48px;padding:8px 12px;font-size:16px;width:100%}
+input.num{width:200px;font-family:"JetBrains Mono",monospace}
+textarea{min-height:96px;resize:vertical}
+code,.code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:15px}
+.hud{position:sticky;top:0;z-index:5;background:var(--tq);color:#06262b;padding:10px max(3vw,14px);display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.hud .who{font-weight:800;font-size:18px;line-height:1.15}.hud .who small{display:block;font-weight:600;font-size:14px}
+.xp{flex:1 1 220px;display:grid;gap:4px}
+.xp .row{display:flex;justify-content:space-between;font-size:14px;font-weight:600;gap:8px}
+.xpbar{height:16px;border-radius:9px;background:rgba(6,38,43,.18);overflow:hidden}
+.xpbar i{display:block;height:100%;background:#06262b;transition:width .6s}
+.pw{display:flex;gap:5px}.pw span{width:32px;height:38px;border-radius:8px;background:rgba(6,38,43,.15);display:grid;place-items:center;font:700 20px "JetBrains Mono",monospace}
+.pw span.on{background:#06262b;color:var(--tq)}
+.jk{font-weight:700;font-size:15px;white-space:nowrap}
+main{max-width:920px;margin:auto;padding:clamp(18px,3vw,32px) max(3vw,14px) 80px;display:grid;gap:18px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:clamp(16px,2.6vw,26px);display:grid;gap:14px}
+.card.locked{opacity:.6;border-style:dashed}
+.lead{color:var(--soft)}
+.tag{display:inline-block;font-size:14px;font-weight:600;color:var(--tqd)}
+.cours{background:var(--orgl);border-color:var(--org)}
+.cours .tag{color:light-dark(#b35f00,#ffb35c)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.mcard{display:grid;gap:8px;text-align:left;padding:16px;min-height:120px;align-content:start;border-radius:18px}
+.mcard b{font-size:18px}.mcard .st{font-size:14px;color:var(--soft);font-weight:600}
+.mcard.done{border-color:var(--ok);background:var(--okl)}.mcard.boss{border-color:var(--org)}
+.phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.phases div{border-radius:14px;padding:10px 12px;background:var(--panel);border:2px solid var(--line);font-weight:600;font-size:15px;line-height:1.25}
+.phases div small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.phases .now{border-color:var(--org)}.phases .ok{border-color:var(--ok);background:var(--okl)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border-radius:999px;font-weight:600;text-align:left;padding:8px 16px;line-height:1.3}
+.chip.on{background:var(--tq);border-color:var(--tqd);color:#06262b}
+.chip.ok{background:var(--okl);border-color:var(--ok);color:var(--ok)}
+.chip.no{background:var(--redl);border-color:var(--red);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.qex{font-size:15px;padding:8px 12px;border-radius:10px}.qex.ok{background:var(--okl);color:var(--ok)}.qex.no{background:var(--redl)}
+.q{display:grid;gap:8px}.q>p{font-weight:600}
+.tasks{display:grid;gap:8px;padding:0;margin:0;list-style:none}.tasks li{display:flex;gap:10px;align-items:flex-start;line-height:1.4}
+.tasks b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--tql);font-size:15px}
+.tasks li.ok b{background:var(--ok);color:#fff}.tasks li.ok span{color:var(--soft)}
+.fb{border-radius:14px;padding:12px 16px;font-weight:600}
+.fb.err{background:var(--redl);color:light-dark(#9a1319,#ffb3b6)}.fb.ok{background:var(--okl);color:var(--ok)}.fb.info{background:var(--tql)}
+.hint{background:var(--orgl);border:2px dashed var(--org);border-radius:14px;padding:14px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.memo{margin:0;padding-left:1.3em;display:grid;gap:8px}
+.notecard{background:light-dark(#fffdf3,#2a2a17);border-color:light-dark(#e9dca0,#5c5426)}
+.check{display:flex;gap:12px;align-items:center;font-weight:600;min-height:48px}.check input{width:28px;height:28px;accent-color:var(--tqd)}
+/* image benches */
+canvas.px{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:12px;border:2px solid var(--line);background:#000;touch-action:manipulation}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.bench{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;align-items:start}
+.readout{background:var(--tql);border-radius:12px;padding:10px 14px;font:600 15px "JetBrains Mono",monospace;display:grid;gap:4px}
+.sw{display:inline-block;width:28px;height:28px;border-radius:8px;border:2px solid var(--line);vertical-align:middle}
+.sl{display:grid;gap:8px}
+.sl label{display:grid;grid-template-columns:110px minmax(0,1fr) 70px;gap:10px;align-items:center;font-weight:700}
+.sl input{width:100%;height:44px}
+.bits{display:grid;gap:8px}
+.bitrow{display:grid;grid-template-columns:70px repeat(8,minmax(0,1fr)) 60px;gap:4px;align-items:center}
+.bitrow button{min-height:44px;padding:0;font:700 18px "JetBrains Mono",monospace;border-radius:10px}
+.bitrow button.on{color:#fff}
+.bitrow small{font:600 11px "JetBrains Mono",monospace;text-align:center;color:var(--soft)}
+.bitrow .lab{font-weight:800}.bitrow .val{font:700 18px "JetBrains Mono",monospace;text-align:right}
+.mix{background:#000;border-radius:16px;display:block;width:100%;max-width:300px;margin:auto}
+.mix circle{mix-blend-mode:screen}
+.target{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-weight:700}
+.target .big{width:64px;height:64px;border-radius:14px;border:2px solid var(--line)}
+.flt{display:flex;flex-wrap:wrap;gap:6px}.flt button{min-height:42px;font-size:15px;padding:0 12px}
+.flt button.on{background:var(--tq);border-color:var(--tqd);color:#06262b}
+.codeline{background:#0b2227;color:#d8f6f9;border-radius:12px;padding:10px 14px;font:500 14px/1.5 "JetBrains Mono",monospace;white-space:pre-wrap}
+.ordl{display:grid;gap:8px}.ordl button{text-align:left;display:flex;gap:12px;align-items:center;padding:10px 14px;line-height:1.35}
+.ordl button i{flex:none;width:32px;height:32px;border-radius:50%;background:var(--tql);display:grid;place-items:center;font-style:normal;font-weight:800}
+.ordl button.on i{background:var(--tq);color:#06262b}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.ph{border:2px solid var(--line);border-radius:14px;padding:8px;display:grid;gap:6px;background:var(--panel);text-align:left}
+.ph.on{border-color:var(--org)}
+.ph canvas{width:100%;border-radius:8px;display:block}
+.exif{border:2px solid var(--line);border-radius:14px;overflow:hidden}
+.exif table{border-collapse:collapse;width:100%;font-size:14px}
+.exif td{padding:6px 10px;border-bottom:1px solid var(--line)}.exif td:first-child{font-weight:700;white-space:nowrap;width:40%}
+.exif td.code{font-family:"JetBrains Mono",monospace}
+.map{background:var(--tql);border-radius:14px;padding:6px}.map svg{width:100%;height:auto;display:block;max-width:460px;margin:auto}
+.map .city{cursor:pointer}
+.phone{max-width:420px;margin:auto;width:100%;border:10px solid #0b2227;border-radius:30px;overflow:hidden;background:#f3f6f7;color:#1a1a1a;display:grid;gap:8px;padding:12px}
+.phone button{color:#1a1a1a;background:#fff;border-color:#cfd8da;min-height:44px;font-size:15px}
+.doc{background:var(--tql);border-radius:14px;padding:14px;display:grid;gap:8px}
+.crit{display:grid;gap:4px;font-size:14px;color:var(--soft)}.crit .y{color:var(--ok);font-weight:600}
+.bigxp{font:800 clamp(40px,9vw,72px)/1 Sora,sans-serif}
+.badges{display:flex;flex-wrap:wrap;gap:10px}.badge{border:2px solid var(--line);border-radius:14px;padding:10px 14px;font-weight:600;font-size:15px}.badge.on{border-color:var(--ok);background:var(--okl)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:14px 22px;border-radius:16px;font-weight:700;z-index:30;transition:transform .35s;max-width:92vw;text-align:center}
+#toast:not(.show){visibility:hidden;transition:transform .35s,visibility 0s .35s}#toast.show{transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:40;padding:16px}.modal .card{max-width:420px}
+.foot{text-align:center;font-size:14px;color:var(--soft)}.foot button{min-height:40px;font-size:14px}
+@media (prefers-reduced-motion:reduce){#toast,.xpbar i{transition:none}.chip.no{animation:none}}
+@media(max-width:760px){.two,.bench{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.hud{gap:8px 14px}.pw span{width:26px;height:32px;font-size:17px}.phases div small{display:none}.bitrow{grid-template-columns:46px repeat(8,minmax(0,1fr)) 44px}}
+</style>
+</head>
+<body>
+<div class="hud" id="hud"></div>
+<main id="app"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="modal"></div>
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='oppixel-tablette-v1',PW='PIXELS',BOSS_CODE='CAPTEUR',BONUS_CODE='FURTIF';
+const blank=()=>({view:'home',ans:{},act:[0,0,0,0,0,0],quiz:[0,0,0,0,0,0],noted:[0,0,0,0,0,0],done:[0,0,0,0,0,0],jok:[0,0,0,0,0,0],boss:0,bossDone:0,bonus:0,unl:0,lvl:0});
+let S=blank();
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.ans)S={...S,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const A=k=>S.ans[k];
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const digits=s=>String(s||'').replace(/[\s  .]/g,'').replace(',','.');
+const LV=[[0,'Visiteur'],[100,'Photographe amateur'],[250,'Retoucheur·se'],[400,'Photographe pro'],[550,'Ingénieur·e image'],[700,'Maître·sse des pixels']];
+const xp=()=>Math.max(0,50*sum(S.act)+50*sum(S.quiz)-20*sum(S.jok)+S.boss+(S.bonus?50:0));
+const lvlOf=x=>{let i=0;LV.forEach((l,j)=>{if(x>=l[0])i=j});return i};
+const $=id=>document.getElementById(id);
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2800)}
+const chips=(k,opts)=>`<div class="chips" data-chip="${k}">${opts.map(([v,l])=>`<button type="button" class="chip${A(k)===v?' on':''}" data-v="${esc(v)}">${l}</button>`).join('')}</div>`;
+const txt=(k,ph,rows=3)=>`<textarea data-k="${k}" rows="${rows}" placeholder="${esc(ph)}">${esc(A(k)||'')}</textarea>`;
+const cur=()=>S.view[0]==='m'&&S.view!=='map'?+S.view.slice(1):-1;
+const clamp=v=>v<0?0:v>255?255:Math.round(v);
+const lum=(r,v,b)=>.3*r+.59*v+.11*b;
+
+/* =========================================================
+   GÉNÉRATION DES IMAGES (aucune photo externe : tout est dessiné)
+   ========================================================= */
+function rng(seed){let s=seed>>>0;return()=>(s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296}
+function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function poly(x,pts,fill){x.fillStyle=fill;x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fill()}
+function balloon(x,cx,cy,r){const cols=['#e3242b','#ffd23f','#e3242b','#ffd23f','#e3242b'];
+ x.save();x.beginPath();x.ellipse(cx,cy,r*.85,r,0,0,7);x.clip();
+ cols.forEach((c,i)=>{x.fillStyle=c;x.fillRect(cx-r*.85+i*r*.34,cy-r,r*.34+1,2*r)});x.restore();
+ x.strokeStyle='#5a3b1a';x.lineWidth=Math.max(1,r*.05);x.beginPath();x.moveTo(cx-r*.4,cy+r*.9);x.lineTo(cx-r*.18,cy+r*1.35);x.moveTo(cx+r*.4,cy+r*.9);x.lineTo(cx+r*.18,cy+r*1.35);x.stroke();
+ x.fillStyle='#8a5a2b';x.fillRect(cx-r*.22,cy+r*1.32,r*.44,r*.3)}
+function landscape(w,h,o={}){const c=mk(w,h),x=c.getContext('2d');
+ let g=x.createLinearGradient(0,0,0,h*.62);g.addColorStop(0,'#1f5fc9');g.addColorStop(.7,'#8fc1ef');g.addColorStop(1,'#ffd9a0');x.fillStyle=g;x.fillRect(0,0,w,h);
+ x.fillStyle='#fff3b0';x.beginPath();x.arc(w*.8,h*.2,h*.08,0,7);x.fill();
+ poly(x,[[0,h*.58],[w*.16,h*.3],[w*.33,h*.52],[w*.52,h*.2],[w*.74,h*.5],[w*.9,h*.33],[w,h*.45],[w,h*.64],[0,h*.64]],'#6f7fa8');
+ poly(x,[[w*.52,h*.2],[w*.47,h*.3],[w*.5,h*.28],[w*.53,h*.32],[w*.57,h*.27]],'#f4f7ff');
+ poly(x,[[w*.16,h*.3],[w*.12,h*.37],[w*.16,h*.35],[w*.2,h*.36]],'#f4f7ff');
+ poly(x,[[0,h*.64],[w*.2,h*.55],[w*.45,h*.62],[w*.7,h*.56],[w,h*.63],[w,h],[0,h]],'#3f8f4a');
+ g=x.createLinearGradient(0,h*.68,0,h);g.addColorStop(0,'#2b78c2');g.addColorStop(1,'#123e78');x.fillStyle=g;
+ x.beginPath();x.ellipse(w*.62,h*.84,w*.33,h*.12,0,0,7);x.fill();
+ x.fillStyle='rgba(255,255,255,.35)';for(let i=0;i<5;i++)x.fillRect(w*(.42+i*.08),h*(.8+(i%2)*.05),w*.05,2);
+ const R=rng(7);for(let i=0;i<9;i++){const tx=w*(.03+i*.04+R()*.02),ty=h*(.72+R()*.1),s=h*(.07+R()*.04);
+  poly(x,[[tx,ty-s*1.6],[tx-s*.5,ty],[tx+s*.5,ty]],i%2?'#1d5a2a':'#256b33');x.fillStyle='#5a3b1a';x.fillRect(tx-s*.06,ty,s*.12,s*.25)}
+ if(o.monster){x.fillStyle='#2f5d3a';x.beginPath();x.ellipse(w*.66,h*.84,w*.05,h*.025,0,0,7);x.fill();x.beginPath();x.ellipse(w*.74,h*.85,w*.035,h*.02,0,0,7);x.fill();
+  x.lineWidth=h*.025;x.strokeStyle='#2f5d3a';x.beginPath();x.moveTo(w*.6,h*.84);x.quadraticCurveTo(w*.55,h*.7,w*.58,h*.68);x.stroke();
+  x.fillStyle='#2f5d3a';x.beginPath();x.ellipse(w*.585,h*.675,w*.02,h*.018,0,0,7);x.fill()}
+ if(!o.noBalloon)balloon(x,w*.3,h*.3,h*.11);
+ if(o.noise){const id=x.getImageData(0,0,w,h),d=id.data,R2=rng(11);for(let i=0;i<d.length;i+=4){const n=(R2()-.5)*o.noise;d[i]=clamp(d[i]+n);d[i+1]=clamp(d[i+1]+n);d[i+2]=clamp(d[i+2]+n)}x.putImageData(id,0,0)}
+ return c}
+function beach(w,h){const c=mk(w,h),x=c.getContext('2d');let g=x.createLinearGradient(0,0,0,h*.55);g.addColorStop(0,'#3b4fa8');g.addColorStop(1,'#ff9a5a');x.fillStyle=g;x.fillRect(0,0,w,h);
+ x.fillStyle='#ffd36b';x.beginPath();x.arc(w*.5,h*.52,h*.12,0,7);x.fill();
+ g=x.createLinearGradient(0,h*.55,0,h*.78);g.addColorStop(0,'#1f6fae');g.addColorStop(1,'#2a9bc9');x.fillStyle=g;x.fillRect(0,h*.55,w,h*.23);
+ x.fillStyle='#ffd36b88';x.fillRect(w*.44,h*.58,w*.12,3);x.fillRect(w*.46,h*.64,w*.08,3);
+ x.fillStyle='#f0d29a';x.fillRect(0,h*.78,w,h*.22);return c}
+function snow(w,h){const c=mk(w,h),x=c.getContext('2d');x.fillStyle='#7fb8f0';x.fillRect(0,0,w,h);
+ poly(x,[[0,h*.7],[w*.3,h*.18],[w*.55,h*.55],[w*.75,h*.3],[w,h*.6],[w,h],[0,h]],'#eef3fa');
+ poly(x,[[w*.3,h*.18],[w*.36,h*.45],[w*.26,h*.4]],'#c9d6e8');poly(x,[[w*.75,h*.3],[w*.8,h*.5],[w*.7,h*.48]],'#c9d6e8');
+ x.fillStyle='#fff';x.fillRect(0,h*.85,w,h*.15);return c}
+function night(w,h){const c=mk(w,h),x=c.getContext('2d');x.fillStyle='#0b1433';x.fillRect(0,0,w,h);
+ const R=rng(3);x.fillStyle='#fff';for(let i=0;i<30;i++)x.fillRect(R()*w,R()*h*.5,1.5,1.5);
+ x.fillStyle='#f5f0c8';x.beginPath();x.arc(w*.82,h*.18,h*.07,0,7);x.fill();
+ for(let i=0;i<7;i++){const bw=w*.12,bh=h*(.3+R()*.35),bx=i*w*.145;x.fillStyle='#1c2547';x.fillRect(bx,h-bh,bw,bh);
+  x.fillStyle='#ffcf5a';for(let k=0;k<8;k++)if(R()>.45)x.fillRect(bx+4+(k%3)*bw*.3,h-bh+6+Math.floor(k/3)*h*.08,bw*.15,h*.04)}return c}
+function selfie(w,h){const c=mk(w,h),x=c.getContext('2d');x.fillStyle='#c9b8e8';x.fillRect(0,0,w,h);
+ x.fillStyle='#8a6fb8';x.fillRect(w*.65,h*.1,w*.25,h*.35);x.fillStyle='#fff8';x.fillRect(w*.68,h*.13,w*.19,h*.29);
+ x.fillStyle='#3a6fd8';x.beginPath();x.ellipse(w*.42,h*1.05,w*.28,h*.32,0,0,7);x.fill();
+ x.fillStyle='#e8b48a';x.beginPath();x.arc(w*.42,h*.5,h*.22,0,7);x.fill();
+ x.fillStyle='#3b2415';x.beginPath();x.arc(w*.42,h*.42,h*.22,Math.PI,0);x.fill();
+ x.fillStyle='#222';x.beginPath();x.arc(w*.36,h*.52,h*.025,0,7);x.arc(w*.48,h*.52,h*.025,0,7);x.fill();
+ x.strokeStyle='#7a2b2b';x.lineWidth=2;x.beginPath();x.arc(w*.42,h*.58,h*.07,.2,Math.PI-.2);x.stroke();return c}
+const imgData=c=>c.getContext('2d').getImageData(0,0,c.width,c.height);
+const toCanvas=(id,cv)=>{cv.width=id.width;cv.height=id.height;cv.getContext('2d').putImageData(id,0,0)};
+function mapPix(id,f){const o=new ImageData(id.width,id.height),s=id.data,d=o.data;for(let i=0;i<s.length;i+=4){const r=f(s[i],s[i+1],s[i+2],(i/4)%id.width,Math.floor(i/4/id.width));d[i]=r[0];d[i+1]=r[1];d[i+2]=r[2];d[i+3]=255}return o}
+let BASE=null;const base=()=>BASE||(BASE=imgData(landscape(240,160)));
+
+/* =========================================================
+   MISSION 1 — Dans l'œil du capteur
+   ========================================================= */
+let Z1={z:1,cx:120,cy:80,bayer:false};
+function bayerOf(id){return mapPix(id,(r,v,b,x,y)=>x%2===0&&y%2===0?[r,0,0]:x%2===1&&y%2===1?[0,0,b]:[0,v,0])}
+let BAY=null;
+function draw1(){const cv=$('c1');if(!cv)return;const src=Z1.bayer?(BAY||(BAY=bayerOf(base()))):base(),W=480,H=320;cv.width=W;cv.height=H;const x=cv.getContext('2d');
+ const tmp=mk(240,160);tmp.getContext('2d').putImageData(src,0,0);
+ const sw=240/Z1.z,sh=160/Z1.z;let sx=Math.min(240-sw,Math.max(0,Z1.cx-sw/2)),sy=Math.min(160-sh,Math.max(0,Z1.cy-sh/2));sx=Math.floor(sx);sy=Math.floor(sy);
+ Z1.sx=sx;Z1.sy=sy;x.imageSmoothingEnabled=false;x.drawImage(tmp,sx,sy,sw,sh,0,0,W,H);
+ if(Z1.z>=12){x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=1;const k=W/sw;for(let i=0;i<=sw;i++){x.beginPath();x.moveTo(i*k,0);x.lineTo(i*k,H);x.stroke()}for(let j=0;j<=sh;j++){x.beginPath();x.moveTo(0,j*k);x.lineTo(W,j*k);x.stroke()}}
+ $('z1v').textContent='×'+Z1.z;$('mode1').textContent=Z1.bayer?'Ce que mesure le capteur (matrice de Bayer)':'Image finale (après dématriçage)'}
+function m1(){return `<div class="card"><span class="tag">Découvrir · partie 1</span><h3>Zoome jusqu’aux pixels</h3>
+ <p class="lead">Voici une photo de ${240}×${160} pixels. Zoome à fond, puis touche un pixel pour lire son code RVB.</p>
+ <div class="bench"><canvas class="px" id="c1" width="480" height="320" aria-label="Photo zoomable"></canvas>
+ <div class="q"><div class="sl"><label>Zoom <input type="range" min="1" max="24" step="1" value="${Z1.z}" data-z1="1" aria-label="Zoom"><span id="z1v"></span></label></div>
+ <div class="readout" id="pix1">Touche l’image…</div>
+ <button data-act="bayer">Voir ce que mesure le capteur</button><p class="lead" id="mode1" style="font-size:14px"></p></div></div>
+ <div class="fb info">Chaque photosite du capteur ne mesure <b>qu’une seule couleur</b> (rouge, vert ou bleu) : regarde la mosaïque en mode capteur. Un algorithme (le <b>dématriçage</b>) calcule ensuite les 3 valeurs de chaque pixel à partir des voisins.</div></div>
+ <div class="card"><span class="tag">Découvrir · partie 2</span><h3>Photosites ≠ pixels : calcule !</h3>
+ <div class="q"><p>1. Une photo mesure 4 000 × 3 000 pixels. Quelle est sa définition, en mégapixels (Mpx) ?</p><div class="row"><input type="text" class="num" inputmode="decimal" id="i1a" value="${esc(A('i1a')||'')}" placeholder="… Mpx"><button data-act="chk" data-q="i1a">Vérifier</button></div><div id="f_i1a">${fbNum('i1a')}</div></div>
+ <div class="q"><p>2. Le capteur a 48 millions de photosites, mais le téléphone enregistre la photo en 12 Mpx. Combien de photosites sont regroupés pour faire un pixel ?</p><div class="row"><input type="text" class="num" inputmode="decimal" id="i1b" value="${esc(A('i1b')||'')}" placeholder="…"><button data-act="chk" data-q="i1b">Vérifier</button></div><div id="f_i1b">${fbNum('i1b')}</div></div>
+ <div class="q"><p>3. Sur un carré de 4 photosites (matrice de Bayer), combien sont verts ?</p><div class="row"><input type="text" class="num" inputmode="decimal" id="i1c" value="${esc(A('i1c')||'')}" placeholder="…"><button data-act="chk" data-q="i1c">Vérifier</button></div><div id="f_i1c">${fbNum('i1c')}</div></div></div>`}
+const NUM={i1a:{ok:v=>Math.abs(v-12)<1e-9,good:'Bravo : 4 000 × 3 000 = 12 000 000 pixels = 12 Mpx.',bad:'Multiplie la largeur par la hauteur, puis divise par 1 000 000.'},
+ i1b:{ok:v=>v===4,good:'Oui : 48 ÷ 12 = 4 photosites par pixel. La définition de l’image n’est pas celle du capteur !',bad:'Divise le nombre de photosites par le nombre de pixels.'},
+ i1c:{ok:v=>v===2,good:'Oui : 2 verts, 1 rouge, 1 bleu. L’œil est plus sensible au vert.',bad:'Passe en mode capteur et zoome à ×24 : compte les cases vertes dans un carré 2 × 2.'},
+ i2c:{ok:v=>v===16777216,good:'Exact : 256 × 256 × 256 = 2²⁴ = 16 777 216 couleurs.',bad:'Chaque composante a 256 valeurs possibles (de 0 à 255)…'},
+ i4a:{ok:v=>v===460800,good:'Oui : 480 × 320 × 3 = 460 800 octets ≈ 461 ko.',bad:'Définition × nombre d’octets par pixel (24 bits = 3 octets).'},
+ i4b:{ok:v=>v===64,good:'Oui : 2 bits × 3 composantes = 6 bits par pixel, et 2⁶ = 64 couleurs.',bad:'Avec n bits par pixel on a 2ⁿ couleurs. Combien de bits pour les 3 composantes ?'}};
+const numOK=k=>{const v=parseFloat(digits(A(k)));return !isNaN(v)&&NUM[k].ok(v)};
+function fbNum(k){const a=A(k);if(a==null||a==='')return '';return numOK(k)?`<div class="fb ok">✓ ${NUM[k].good}</div>`:`<div class="fb err">Pas encore. ${NUM[k].bad}</div>`}
+
+/* =========================================================
+   MISSION 2 — Le mélangeur de lumière (RVB + binaire)
+   ========================================================= */
+const T2=[[255,255,0,'Jaune'],[255,128,0,'Orange'],[128,0,128,'Violet'],[54,200,215,'Le turquoise du site d’Opération 404']];
+const bits=()=>A('bits')||(S.ans.bits=[[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0]]);
+const valOf=row=>row.reduce((s,b,i)=>s+b*(128>>i),0);
+function bitsHtml(){const B=bits(),cl=['#e3242b','#0f8a58','#1565c0'],nm=['Rouge','Vert','Bleu'];
+ return `<div class="bitrow"><span></span>${[128,64,32,16,8,4,2,1].map(p=>`<small>${p}</small>`).join('')}<span></span></div>`+
+ B.map((row,i)=>`<div class="bitrow"><span class="lab" style="color:${cl[i]}">${nm[i]}</span>${row.map((b,j)=>`<button type="button" class="${b?'on':''}" style="${b?`background:${cl[i]};border-color:${cl[i]}`:''}" data-act="bit" data-r="${i}" data-c="${j}" aria-label="${nm[i]} bit ${128>>j}">${b}</button>`).join('')}<span class="val">${valOf(row)}</span></div>`).join('')}
+function mixHtml(){const [r,v,b]=bits().map(valOf),k=A('t2')||0,t=T2[Math.min(k,T2.length-1)];
+ return `<div class="two"><div><svg class="mix" viewBox="0 0 300 260" aria-label="Trois projecteurs de lumière"><circle cx="150" cy="95" r="80" fill="rgb(${r},0,0)"/><circle cx="105" cy="170" r="80" fill="rgb(0,${v},0)"/><circle cx="195" cy="170" r="80" fill="rgb(0,0,${b})"/></svg></div>
+ <div class="q">${k<T2.length?`<div class="target"><span class="big" style="background:rgb(${t[0]},${t[1]},${t[2]})"></span><span>Défi ${k+1} / ${T2.length} :<br>${esc(t[3])}</span></div>`:'<div class="fb ok">Les 4 couleurs sont fabriquées !</div>'}
+ <div class="target"><span class="big" style="background:rgb(${r},${v},${b})"></span><span class="code">Ta couleur :<br>(${r}, ${v}, ${b})</span></div></div></div>`}
+function r2(){const a=$('bits2'),m=$('mix2');if(a)a.innerHTML=bitsHtml();if(m)m.innerHTML=mixHtml();updGoals(1)}
+function m2(){return `<div class="card cours"><span class="tag">Mini-cours</span><h3>Une couleur = 3 nombres de 8 bits</h3><p>Chaque composante (rouge, vert, bleu) est un nombre de <b>0 à 255</b>, écrit en binaire sur <b>8 bits</b>. Chaque bit allumé ajoute sa valeur : 128, 64, 32, 16, 8, 4, 2 ou 1. Exemple : <code>11001000</code> = 128 + 64 + 8 = <b>200</b>.</p></div>
+ <div class="card"><span class="tag">Découvrir · partie 1</span><h3>Allume les bits pour fabriquer la couleur</h3><p class="lead">Touche les bits pour les allumer (1) ou les éteindre (0). Les trois projecteurs se mélangent : c’est la <b>synthèse additive</b>.</p>
+ <div id="mix2">${mixHtml()}</div><div class="bits" id="bits2">${bitsHtml()}</div><div class="row"><button data-act="bitreset">Tout éteindre</button></div></div>
+ <div class="card"><span class="tag">Découvrir · partie 2</span><h3>Combien de couleurs ?</h3>
+ <div class="q"><p>Avec 8 bits pour le rouge, 8 pour le vert et 8 pour le bleu, combien de couleurs différentes peut-on fabriquer ?</p><div class="row"><input type="text" class="num" inputmode="numeric" id="i2c" value="${esc(A('i2c')||'')}" placeholder="…"><button data-act="chk" data-q="i2c">Vérifier</button></div><div id="f_i2c">${fbNum('i2c')}</div></div></div>`}
+
+/* =========================================================
+   MISSION 3 — L'atelier des filtres (traitement = fonctions)
+   ========================================================= */
+const F3={orig:{n:'Original',f:(r,v,b)=>[r,v,b],c:x=>x,py:'# aucun changement',fx:'f(x) = x'},
+ neg:{n:'Négatif',f:(r,v,b)=>[255-r,255-v,255-b],c:x=>255-x,py:'(255 - r, 255 - v, 255 - b)',fx:'f(x) = 255 − x'},
+ gris:{n:'Niveaux de gris',f:(r,v,b)=>{const g=clamp(lum(r,v,b));return[g,g,g]},c:null,py:'g = int(0.3*r + 0.59*v + 0.11*b)\n(g, g, g)',fx:'moyenne pondérée : G = 0,3R + 0,59V + 0,11B'},
+ eclair:{n:'Éclaircir',f:(r,v,b)=>[clamp(r+60),clamp(v+60),clamp(b+60)],c:x=>Math.min(255,x+60),py:'(min(r + 60, 255), min(v + 60, 255), min(b + 60, 255))',fx:'f(x) = x + 60, bloqué à 255'},
+ contraste:{n:'Contraste',f:(r,v,b)=>[clamp(2*(r-128)+128),clamp(2*(v-128)+128),clamp(2*(b-128)+128)],c:x=>clamp(2*(x-128)+128),py:'(2*(r - 128) + 128, …) bloqué entre 0 et 255',fx:'f(x) = 2(x − 128) + 128, bloqué entre 0 et 255'},
+ seuil:{n:'Noir et blanc',f:(r,v,b)=>{const g=lum(r,v,b)>128?255:0;return[g,g,g]},c:x=>x>128?255:0,py:'si g > 128 : (255, 255, 255)\nsinon : (0, 0, 0)',fx:'seuillage : 255 si G > 128, sinon 0'},
+ rouge:{n:'Sans rouge',f:(r,v,b)=>[0,v,b],c:null,py:'(0, v, b)',fx:'R devient 0, V et B ne changent pas'},
+ miroir:{n:'Miroir',geo:1,py:'pixel (x, y) ← pixel (largeur - 1 - x, y)',fx:'symétrie axiale : x devient (largeur − 1 − x)'}};
+const MYST=['eclair','contraste','rouge'];
+function applyF(k,id){if(F3[k].geo){const W=id.width;return mapPix(id,(r,v,b,x,y)=>{const j=(y*W+(W-1-x))*4;return[id.data[j],id.data[j+1],id.data[j+2]]})}return mapPix(id,F3[k].f)}
+function curve(k){const cv=$('cur3');if(!cv)return;const x=cv.getContext('2d'),S0=200,p=22;cv.width=S0+p+6;cv.height=S0+p+6;x.clearRect(0,0,cv.width,cv.height);
+ const css=getComputedStyle(document.body).color;x.strokeStyle='rgba(128,128,128,.35)';x.lineWidth=1;for(let i=0;i<=5;i++){const t=p+i*S0/5;x.beginPath();x.moveTo(t,6);x.lineTo(t,S0+6);x.stroke();x.beginPath();x.moveTo(p,6+i*S0/5);x.lineTo(p+S0,6+i*S0/5);x.stroke()}
+ x.fillStyle=css;x.font='11px JetBrains Mono, monospace';x.fillText('0',p-12,S0+18);x.fillText('255',p+S0-20,S0+18);x.fillText('255',0,14);
+ const f=F3[k].c;if(!f){x.fillText('pas de courbe unique',p+30,S0/2);return}
+ x.strokeStyle='#ff8a00';x.lineWidth=3;x.beginPath();for(let i=0;i<=255;i++){const X=p+i/255*S0,Y=6+S0-f(i)/255*S0;i?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke()}
+function draw3(){const k=A('f3')||'orig',cv=$('c3');if(!cv)return;toCanvas(applyF(k,base()),cv);curve(k);
+ $('py3').textContent='# pour chaque pixel (r, v, b) :\n'+F3[k].py;$('fx3').textContent=F3[k].fx;
+ const m=A('my3')||0,mc=$('m3');if(mc&&m<MYST.length)toCanvas(applyF(MYST[m],base()),mc)}
+function m3(){const k=A('f3')||'orig',m=A('my3')||0;return `<div class="card"><span class="tag">Découvrir · partie 1</span><h3>Applique des filtres… et regarde leur courbe</h3>
+ <p class="lead">Un filtre est un algorithme : pour chaque pixel, il calcule un nouveau triplet (R, V, B). Pour la plupart des filtres, c’est une <b>fonction</b> f qui transforme chaque composante x en f(x) : la courbe orange la représente (x en abscisse, f(x) en ordonnée).</p>
+ <div class="flt">${Object.entries(F3).map(([id,f])=>`<button data-act="f3" data-f="${id}" class="${k===id?'on':''}">${f.n}</button>`).join('')}</div>
+ <div class="bench"><canvas class="px" id="c3" aria-label="Photo filtrée"></canvas><div class="q"><canvas id="cur3" style="width:100%;max-width:230px" aria-label="Courbe du filtre"></canvas><b id="fx3"></b></div></div>
+ <div class="codeline" id="py3"></div><div class="readout" id="pix3">Pipette : touche la photo pour comparer un pixel avant / après.</div></div>
+ <div class="card"><span class="tag">Découvrir · partie 2</span><h3>Les filtres mystères</h3>
+ ${m<MYST.length?`<p class="lead">Mystère ${m+1} sur ${MYST.length} : quel filtre a transformé la photo ? Compare avec l’original et pense aux courbes.</p><div class="two"><canvas class="px" id="m3" aria-label="Photo mystère"></canvas><div class="chips">${Object.entries(F3).filter(([id])=>id!=='orig').map(([id,f])=>`<button class="chip" data-act="myst" data-f="${id}">${f.n}</button>`).join('')}</div></div><div id="fm3"></div>`:'<div class="fb ok">Les 3 filtres mystères sont démasqués !</div>'}</div>`}
+
+/* =========================================================
+   MISSION 4 — Le régime des photos (poids, compression, profondeur)
+   ========================================================= */
+let BIG=null;const big=()=>BIG||(BIG=landscape(480,320,{noise:26}));
+let RAWSZ=480*320*3,JQ=null;
+const b64size=u=>{const i=u.indexOf(',')+1,n=u.length-i;return Math.floor(n*3/4)-(u.endsWith('==')?2:u.endsWith('=')?1:0)};
+let d4tok=0;
+function draw4(){const q=+(A('q4')??0.9),cv=$('c4'),z=$('z4');if(!cv)return;const src=big(),tok=++d4tok;
+ const x=cv.getContext('2d');cv.width=480;cv.height=320;x.drawImage(src,0,0);
+ const zx=z.getContext('2d');z.width=240;z.height=160;zx.imageSmoothingEnabled=false;zx.drawImage(src,114,62,60,40,0,0,240,160);
+ let u='';try{u=src.toDataURL('image/jpeg',q)}catch(e){}
+ if(!u.startsWith('data:image/jpeg')){$('w4').innerHTML='Ce navigateur ne sait pas produire de JPEG : utilise Safari ou Chrome.';return}
+ const size=b64size(u),ko=size/1000,red=(1-size/RAWSZ)*100;
+ $('w4').innerHTML=`Qualité JPEG : <b>${Math.round(q*100)} %</b><br>Poids : <b>${ko.toFixed(1)} ko</b><br>Taux de réduction : <b>${red.toFixed(1)} %</b>`;
+ const im=new Image();im.onload=()=>{if(tok!==d4tok||!$('c4'))return;const c=$('c4'),zz=$('z4');c.getContext('2d').drawImage(im,0,0,480,320);
+  const k=zz.getContext('2d');k.imageSmoothingEnabled=false;k.drawImage(im,114,62,60,40,0,0,240,160)};im.src=u;
+ let ch=false;if(red>=95&&!A('j95')){S.ans.j95=1;ch=true}if(q<=0.1&&!A('jlow')){S.ans.jlow=1;ch=true}if(ch){save();updGoals(3)}}
+function draw4b(){const n=+(A('d4')||8),cv=$('c4b');if(!cv)return;const L=(1<<n)-1;toCanvas(mapPix(imgData(big()),(r,v,b)=>[r,v,b].map(c=>Math.round(Math.round(c/255*L)/L*255))),cv);
+ const nb=3*n;$('d4v').innerHTML=`${n} bit${n>1?'s':''} par composante = <b>${nb} bits par pixel</b> → 2<sup>${nb}</sup> = <b>${(2**nb).toLocaleString('fr-FR')}</b> couleurs`}
+function m4(){const q=+(A('q4')??0.9);return `<div class="card"><span class="tag">Découvrir · partie 1</span><h3>Combien pèse cette photo ?</h3>
+ <p class="lead">La photo ci-dessous mesure <b>480 × 320 pixels</b>, codés en RVB sur 24 bits (3 octets par pixel).</p>
+ <div class="q"><p>Calcule son poids <b>sans compression</b>, en octets.</p><div class="row"><input type="text" class="num" inputmode="numeric" id="i4a" value="${esc(A('i4a')||'')}" placeholder="… octets"><button data-act="chk" data-q="i4a">Vérifier</button></div><div id="f_i4a">${fbNum('i4a')}</div></div></div>
+ <div class="card"><span class="tag">Découvrir · partie 2</span><h3>Compresse en JPEG (avec perte)</h3>
+ <p class="lead">Baisse la qualité : le poids est calculé en vrai par la tablette. Défi : réduis le poids d’au moins <b>95 %</b>, puis descends à <b>10 %</b> de qualité et observe le zoom.</p>
+ <div class="sl"><label>Qualité <input type="range" min="0.02" max="1" step="0.01" value="${q}" data-q4="1" aria-label="Qualité JPEG"><span>${Math.round(q*100)} %</span></label></div>
+ <div class="bench"><canvas class="px" id="c4" aria-label="Photo compressée"></canvas><div class="q"><div class="readout" id="w4">…</div><p style="font-size:14px;font-weight:600">Zoom sur le ballon :</p><canvas class="px" id="z4" aria-label="Zoom"></canvas></div></div>
+ <div class="row"><button data-act="png">Comparer avec le format PNG (sans perte)</button><span id="png4" class="lead"></span></div></div>
+ <div class="card"><span class="tag">Découvrir · partie 3</span><h3>La profondeur de couleur</h3>
+ <p class="lead">Réduis le nombre de bits par composante et observe les « marches » de couleur dans le ciel.</p>
+ <div class="sl"><label>Bits / comp. <input type="range" min="1" max="8" step="1" value="${A('d4')||8}" data-d4="1" aria-label="Bits par composante"><span>${A('d4')||8}</span></label></div>
+ <p id="d4v"></p><canvas class="px" id="c4b" aria-label="Photo à profondeur réduite"></canvas>
+ <div class="q"><p>Avec <b>2 bits</b> par composante, combien de couleurs différentes la photo peut-elle contenir ?</p><div class="row"><input type="text" class="num" inputmode="numeric" id="i4b" value="${esc(A('i4b')||'')}" placeholder="…"><button data-act="chk" data-q="i4b">Vérifier</button></div><div id="f_i4b">${fbNum('i4b')}</div></div></div>`}
+
+/* =========================================================
+   MISSION 5 — Enquête EXIF
+   ========================================================= */
+const P5=[{id:'p1',n:'Plage au coucher du soleil',draw:beach,ex:[['Date et heure','2026:08:03 20:41:12'],['Appareil','Apple iPhone 15'],['Sensibilité ISO','64'],['Temps de pose','1/500 s'],['Définition','4032 × 3024'],['GPS','43°29′N  1°33′O'],['Logiciel','iOS 19.6']]},
+ {id:'p2',n:'Montagne enneigée',draw:snow,ex:[['Date et heure','2026:03:12 10:15:40'],['Appareil','Samsung Galaxy S25'],['Sensibilité ISO','50'],['Temps de pose','1/2000 s'],['Définition','4000 × 3000'],['GPS','45°55′N  6°52′E'],['Logiciel','Android 16']]},
+ {id:'p3',n:'Ville',draw:night,ex:[['Date et heure','2026:03:12 23:05:09'],['Appareil','Samsung Galaxy S25'],['Sensibilité ISO','3200'],['Temps de pose','1/10 s'],['Définition','4000 × 3000'],['GPS','45°45′N  4°50′E'],['Logiciel','Android 16']]},
+ {id:'p4',n:'Le monstre du lac !',draw:(w,h)=>landscape(w,h,{monster:1,noBalloon:1}),ex:[['Date et heure','2026:03:13 14:20:31'],['Appareil','Canon EOS R6'],['Sensibilité ISO','100'],['Temps de pose','1/250 s'],['Définition','5472 × 3648'],['GPS','—'],['Logiciel','StudioPhoto — remplissage génératif (IA)']]}];
+const CITY=[['Paris',48.86,2.35],['Lille',50.63,3.06],['Brest',48.39,-4.49],['Bordeaux',44.84,-.58],['Biarritz',43.48,-1.56],['Lyon',45.76,4.84],['Marseille',43.3,5.37],['Chamonix',45.92,6.87],['Strasbourg',48.57,7.75]];
+const FR=[[51.09,2.54],[50.1,4.2],[49.5,5.9],[49.0,8.2],[47.6,7.6],[46.4,6.1],[45.9,7.0],[44.1,7.6],[43.75,7.5],[43.1,6.0],[43.4,4.6],[43.2,3.3],[42.5,3.1],[42.8,.7],[43.35,-1.75],[44.6,-1.25],[46.2,-1.4],[47.3,-2.5],[47.8,-4.3],[48.4,-4.75],[48.8,-3.0],[48.65,-1.5],[49.7,-1.9],[49.4,.1],[50.0,1.5]];
+const pj=(la,lo)=>[(lo+5.2)*32,(51.5-la)*45];
+function mapSvg(){const sel=A('q5c');return `<svg viewBox="0 0 440 420" role="img" aria-label="Carte de France"><polygon points="${FR.map(([a,b])=>pj(a,b).join(',')).join(' ')}" fill="var(--panel)" stroke="var(--tqd)" stroke-width="3"/>
+ ${CITY.map(([n,a,b])=>{const [x,y]=pj(a,b),on=sel===n;return `<g class="city" data-act="city" data-c="${n}"><circle cx="${x}" cy="${y}" r="16" fill="transparent"/><circle cx="${x}" cy="${y}" r="${on?9:7}" fill="${on?(n==='Biarritz'?'#0f8a58':'#e3242b'):'#ff8a00'}" stroke="#06262b" stroke-width="2"/><text x="${b>6?x-11:x+11}" y="${y+5}" text-anchor="${b>6?'end':'start'}" font-size="15" font-weight="700" fill="currentColor" style="paint-order:stroke;stroke:var(--tql);stroke-width:4">${n}</text></g>`}).join('')}</svg>`}
+const Q5=[{k:'q5a',p:'Une photo a été prise de nuit. Laquelle ? (regarde l’heure, l’ISO et le temps de pose)',o:P5.map(p=>[p.id,p.n]),a:'p3',ok:'Oui : 23 h 05, ISO 3200 (très sensible) et 1/10 s (pose longue) pour capter le peu de lumière.'},
+ {k:'q5b',p:'Laquelle n’a PAS été prise avec un smartphone ?',o:P5.map(p=>[p.id,p.n]),a:'p4',ok:'Oui : un Canon EOS R6 est un appareil photo hybride. Il n’a pas de GPS : pas de position.'},
+ {k:'q5d',p:'Le monstre du lac est-il réel ? Quelle métadonnée le trahit ?',o:[['date','La date'],['iso','L’ISO'],['logiciel','Le logiciel'],['def','La définition']],a:'logiciel',ok:'Bien vu : le champ « Logiciel » indique un remplissage génératif par IA. Le monstre a été ajouté après la prise de vue !'}];
+function draw5(){P5.forEach(p=>{const c=$('t'+p.id);if(c&&!c._d){const s=p.draw(240,160);c.width=240;c.height=160;c.getContext('2d').drawImage(s,0,0);c._d=1}});const s=$('self5');if(s&&!s._d){s.width=240;s.height=180;s.getContext('2d').drawImage(selfie(240,180),0,0);s._d=1}}
+function exifHtml(){const p=P5.find(x=>x.id===(A('p5')||'p1'));return `<div class="exif"><table><tr><td colspan="2" style="background:var(--tql)">Métadonnées EXIF · ${esc(p.n)}.jpg</td></tr>${p.ex.map(([a,b])=>`<tr><td>${a}</td><td class="code">${esc(b)}</td></tr>`).join('')}</table></div>`}
+function q5Html(){return Q5.map(q=>{const a=A(q.k);return `<div class="q"><p>${q.p}</p><div class="chips">${q.o.map(([v,l])=>`<button type="button" class="chip${a===v?(v===q.a?' ok':' no'):''}" data-act="q5" data-k="${q.k}" data-v="${v}">${esc(l)}</button>`).join('')}</div>${a?`<div class="qex ${a===q.a?'ok':'no'}">${a===q.a?'✓ '+q.ok:'Pas tout à fait… relis les métadonnées.'}</div>`:''}</div>`}).join('')}
+function selfHtml(){const c=A('s5')||0;const rows=[['Date et heure','2026:12:02 18:32:07'],['Appareil','Apple iPhone 15'],['GPS','45°46′12″N  4°49′55″E (ton domicile)']];
+ return `<div class="phone"><canvas id="self5" style="width:100%;border-radius:12px" aria-label="Selfie"></canvas><b>Publier sur le réseau ?</b>
+ <div class="exif" style="background:#fff"><table>${rows.map(([a,b],i)=>`<tr><td>${a}</td><td class="code">${(c===2&&i<3)||(c===1&&i===2)?'<s style="color:#999">supprimé</s>':esc(b)}</td></tr>`).join('')}</table></div>
+ <button data-act="self" data-v="1">Supprimer seulement la position</button><button data-act="self" data-v="2">Supprimer toutes les métadonnées</button></div>
+ ${c?`<div class="fb ok">${c===1?'Bien : la position de ton domicile ne sera plus visible. ':'Parfait : plus aucune trace. '}Pour la suite, tu peux aussi désactiver la localisation dans l’application Appareil photo.</div>`:''}`}
+function m5(){const p=A('p5')||'p1';return `<div class="card cours"><span class="tag">L’affaire</span><p>Pendant le voyage de classe à <b>Chamonix (12-13 mars)</b>, une photo d’un « monstre » dans le lac a fait le tour du lycée. Ton rôle : enquêter grâce aux <b>métadonnées EXIF</b>, ces informations enregistrées dans chaque fichier photo.</p></div>
+ <div class="card"><span class="tag">Découvrir · partie 1</span><h3>Les photos de l’album</h3><p class="lead">Touche une photo pour afficher ses métadonnées.</p>
+ <div class="photos">${P5.map(x=>`<button class="ph${p===x.id?' on':''}" data-act="p5" data-p="${x.id}"><canvas id="t${x.id}" aria-label="${esc(x.n)}"></canvas><b style="font-size:15px">${esc(x.n)}</b></button>`).join('')}</div>
+ <div id="exif5">${exifHtml()}</div>${`<div id="q5">${q5Html()}</div>`}
+ <div class="q"><p>Où a été prise la photo de la plage ? Lis ses coordonnées GPS (latitude N, longitude O = ouest) et touche la bonne ville.</p><div class="map" id="map5">${mapSvg()}</div><div id="f5c">${A('q5c')?(A('q5c')==='Biarritz'?'<div class="fb ok">✓ Biarritz (43° N, 1,5° O) : cette photo date du mois d’août, elle n’a rien à voir avec le voyage !</div>':`<div class="fb err">Non, ${esc(A('q5c'))} n’est pas à 43°29′ N, 1°33′ O. La longitude « O » est à l’ouest de Paris.</div>`):''}</div></div></div>
+ <div class="card"><span class="tag">Découvrir · partie 2</span><h3>Avant de publier ton selfie</h3><p class="lead">Ce selfie a été pris dans ta chambre. Que révèle-t-il ? Protège-toi avant de publier.</p><div id="self">${selfHtml()}</div></div>`}
+
+/* =========================================================
+   MISSION 6 — Dans la tête du smartphone (algorithmes)
+   ========================================================= */
+const ORD6=[['J','Compression et enregistrement en JPEG, avec les métadonnées EXIF'],['M','Mise au point automatique et stabilisation'],['R','Enregistrement des données brutes (RAW)'],['C','Capture de la lumière par les photosites'],['T','Dématriçage, balance des blancs, réduction du bruit']];
+const GOOD6='MCRTJ';
+function rOrd(){const o=A('o6')||[],el=$('ord6');if(!el)return;el.innerHTML=ORD6.map(([id,t])=>{const p=o.indexOf(id);return `<button type="button" class="${p>=0?'on':''}" data-act="ord" data-id="${id}"><i>${p>=0?p+1:''}</i><span>${esc(t)}</span></button>`}).join('')+(o.length===5&&o.join('')!==GOOD6?'<div class="fb err">Pas encore le bon ordre. Que faut-il faire avant d’appuyer sur le déclencheur ?</div>':o.join('')===GOOD6?'<div class="fb ok">C’est le bon ordre !</div>':'')}
+let BLUR=null;
+function blurred(){if(BLUR)return BLUR;const c=landscape(240,160,{noBalloon:1}),id=imgData(c),W=240,H=160;let a=id.data;
+ for(let pass=0;pass<3;pass++){const o=new Uint8ClampedArray(a);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let s=[0,0,0],n=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const j=(Y*W+X)*4;s[0]+=a[j];s[1]+=a[j+1];s[2]+=a[j+2];n++}const i=(y*W+x)*4;o[i]=s[0]/n;o[i+1]=s[1]/n;o[i+2]=s[2]/n}a=o}
+ const out=mk(W,H),x=out.getContext('2d');x.putImageData(new ImageData(new Uint8ClampedArray(a),W,H),0,0);balloon(x,W*.3,H*.3,H*.11);
+ return BLUR=imgData(out)}
+function draw6a(){const cv=$('c6');if(!cv)return;const id=blurred(),on=A('pk6'),t=+(A('t6')||40),W=240,H=160,d=id.data;
+ const out=on?mapPix(id,(r,v,b,x,y)=>{if(x>=W-1||y>=H-1)return[r,v,b];const i=(y*W+x)*4,L=lum(r,v,b),Lr=lum(d[i+4],d[i+5],d[i+6]),j=i+W*4,Ld=lum(d[j],d[j+1],d[j+2]);return Math.abs(L-Lr)+Math.abs(L-Ld)>t?[0,255,0]:[r,v,b]}):id;toCanvas(out,cv)}
+function hdr(){const id=imgData(landscape(240,160)),W=240,H=160,rad=new Float32Array(W*H*3);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,k=y<H*.6?1.9:.3;for(let c=0;c<3;c++)rad[(y*W+x)*3+c]=id.data[i+c]*k}
+ const E=[.55,1,2.6],ex=E.map(e=>{const o=new ImageData(W,H);for(let p=0;p<W*H;p++){for(let c=0;c<3;c++)o.data[p*4+c]=clamp(rad[p*3+c]*e);o.data[p*4+3]=255}return o});
+ const f=new ImageData(W,H);for(let p=0;p<W*H;p++){let ws=0,acc=[0,0,0];ex.forEach(o=>{const L=lum(o.data[p*4],o.data[p*4+1],o.data[p*4+2])/255,w=Math.exp(-((L-.5)**2)/(2*.2*.2))+1e-4;ws+=w;for(let c=0;c<3;c++)acc[c]+=w*o.data[p*4+c]});for(let c=0;c<3;c++)f.data[p*4+c]=acc[c]/ws;f.data[p*4+3]=255}
+ return{ex,f}}
+let HDR=null;
+function draw6b(){const h=HDR||(HDR=hdr());['e0','e1','e2'].forEach((k,i)=>{const c=$(k);if(c)toCanvas(h.ex[i],c)});const f=$('hf');if(f){if(A('hdr'))toCanvas(h.f,f);else{f.width=240;f.height=160;const x=f.getContext('2d');x.fillStyle='#333';x.fillRect(0,0,240,160);x.fillStyle='#fff';x.font='16px Sora,sans-serif';x.textAlign='center';x.fillText('Touche « Fusionner »',120,85)}}}
+function m6(){return `<div class="card"><span class="tag">Découvrir · partie 1</span><h3>Remets les étapes dans l’ordre</h3><p class="lead">Touche les étapes de la première à la dernière (touche à nouveau pour retirer).</p><div class="ordl" id="ord6"></div></div>
+ <div class="card"><span class="tag">Découvrir · partie 2</span><h3>L’aide à la mise au point (<i>focus peaking</i>)</h3>
+ <div class="codeline">pour chaque pixel :
+    si le contraste avec ses voisins (droite, bas) > seuil :
+        colorier le pixel en vert</div>
+ <div class="bench"><canvas class="px" id="c6" aria-label="Photo avec focus peaking"></canvas><div class="q"><label class="check"><input type="checkbox" data-act="pk6" ${A('pk6')?'checked':''}> Activer le <i>focus peaking</i></label>
+ <div class="sl"><label>Seuil <input type="range" min="5" max="120" step="1" value="${A('t6')||40}" data-t6="1" aria-label="Seuil de contraste"><span>${A('t6')||40}</span></label></div></div></div>
+ <div class="q"><p>Quelle zone de la photo est nette ?</p>${chips('z6',[['ballon','Le ballon'],['montagnes','Les montagnes'],['lac','Le lac'],['tout','Toute la photo']])}<div id="fz6">${A('z6')?(A('z6')==='ballon'?'<div class="qex ok">✓ Seul le ballon a des bords très contrastés : c’est là que la mise au point a été faite.</div>':'<div class="qex no">Active le focus peaking et regarde où apparaît le vert.</div>'):''}</div></div></div>
+ <div class="card"><span class="tag">Découvrir · partie 3</span><h3>Le mode HDR</h3><p class="lead">Le smartphone prend 3 photos très vite avec des expositions différentes, puis un algorithme les fusionne : pour chaque pixel, il fait une moyenne pondérée qui favorise les photos où ce pixel n’est ni trop sombre ni trop clair.</p>
+ <div class="two"><div class="q"><b style="font-size:14px">Sous-exposée</b><canvas class="px" id="e0"></canvas></div><div class="q"><b style="font-size:14px">Normale</b><canvas class="px" id="e1"></canvas></div><div class="q"><b style="font-size:14px">Surexposée</b><canvas class="px" id="e2"></canvas></div><div class="q"><b style="font-size:14px">Fusion HDR</b><canvas class="px" id="hf"></canvas></div></div>
+ <div><button class="main" data-act="hdr">Fusionner les 3 photos</button></div>
+ <div class="q"><p>À quoi sert le mode HDR ?</p>${chips('h6',[['net','À rendre la photo plus nette'],['dyn','À garder des détails à la fois dans le ciel très clair et dans les zones sombres'],['leger','À rendre le fichier plus léger']])}<div id="fh6">${A('h6')?(A('h6')==='dyn'?'<div class="qex ok">✓ HDR = High Dynamic Range : une plus grande « plage » de luminosités.</div>':'<div class="qex no">Compare le ciel et l’herbe dans la photo normale et dans la fusion.</div>'):''}</div></div></div>`}
+
+/* =========================================================
+   MISSIONS — définitions
+   ========================================================= */
+const M=[
+{t:'Dans l’œil du capteur',goal:'Zoomer jusqu’aux pixels, voir ce que mesurent vraiment les photosites, et calculer des définitions.',
+ act:m1,post:draw1,
+ gl:['Zoome au moins ×12 et touche un pixel pour lire son code RVB','Affiche ce que mesure le capteur (matrice de Bayer)','Calcule la définition de la photo en Mpx','Calcule le nombre de photosites par pixel','Compte les photosites verts d’un carré de Bayer'],
+ goals:()=>[!!A('pick1'),!!A('bay1'),numOK('i1a'),numOK('i1b'),numOK('i1c')],
+ hint:'Définition = largeur × hauteur ; 1 Mpx = 1 000 000 pixels. 48 millions de photosites pour 12 millions de pixels : divise ! Pour la matrice de Bayer, passe en mode capteur et zoome ×24.',
+ quiz:[{q:'Un photosite…',o:['mesure l’intensité d’une seule couleur de lumière','contient les 3 valeurs R, V, B','est un carré de l’image affichée'],a:0,ex:'Chaque photosite est sous un filtre rouge, vert ou bleu : il mesure une seule couleur.'},
+  {q:'La définition de la photo est-elle toujours égale à celle du capteur ?',o:['oui, toujours','non : elle dépend des réglages de l’appareil','non : elle est toujours plus grande'],a:1,ex:'Un capteur de 48 Mpx peut enregistrer des photos de 12 Mpx (4 photosites par pixel).'},
+  {q:'Le dématriçage, c’est…',o:['l’algorithme qui calcule les 3 valeurs de chaque pixel à partir des photosites voisins','la suppression des métadonnées','la compression JPEG'],a:0,ex:'Il « devine » les deux couleurs que chaque photosite n’a pas mesurées.'}],
+ note:['Le capteur est une grille de <b>photosites</b> : chacun mesure l’intensité d’<b>une seule</b> couleur (filtre rouge, vert ou bleu).','<b>Matrice de Bayer</b> : par carré de 4, <b>2 verts, 1 rouge, 1 bleu</b>.','<b>Pixel</b> = plus petit carré de couleur de l’image. <b>Définition</b> = largeur × hauteur (en pixels ou en Mpx).','Photosites ≠ pixels : la définition de l’image dépend des <b>réglages</b> (ex. : capteur 48 Mpx → photo 12 Mpx).']},
+{t:'Le mélangeur de lumière',goal:'Fabriquer des couleurs en allumant les bits des trois composantes R, V, B.',
+ act:m2,
+ gl:['Fabrique le jaune','Fabrique l’orange et le violet','Fabrique le turquoise d’Opération 404','Calcule le nombre total de couleurs possibles'],
+ goals:()=>{const k=A('t2')||0;return[k>=1,k>=3,k>=4,numOK('i2c')]},
+ hint:'Jaune = rouge + vert à fond. 128 = un seul bit allumé (le premier). 54 = 32 + 16 + 4 + 2 ; 200 = 128 + 64 + 8 ; 215 = 128 + 64 + 16 + 4 + 2 + 1. Nombre de couleurs : 256 × 256 × 256.',
+ quiz:[{q:'Quelle couleur donne le code (255, 255, 255) ?',o:['noir','blanc','gris'],a:1,ex:'Les trois lumières à fond se mélangent en blanc (synthèse additive).'},
+  {q:'Pourquoi la valeur maximale est-elle 255 ?',o:['parce que 8 bits donnent 256 valeurs, de 0 à 255','c’est un choix au hasard','parce que l’œil ne voit pas au-delà'],a:0,ex:'2⁸ = 256 valeurs, en commençant à 0.'},
+  {q:'Que vaut 10000001 en décimal ?',o:['2','129','11'],a:1,ex:'128 + 1 = 129.'}],
+ note:['Couleur d’un pixel = <b>synthèse additive</b> de rouge, vert, bleu : triplet <b>(R, V, B)</b>, chaque valeur entre <b>0 et 255</b>.','Une composante = <b>8 bits = 1 octet</b>. Exemple : 11001000 = 128 + 64 + 8 = 200.','Nombre de couleurs : 256³ = 2²⁴ ≈ <b>16,8 millions</b>.']},
+{t:'L’atelier des filtres',goal:'Comprendre qu’un filtre est un algorithme qui agit sur chaque pixel, et souvent une fonction mathématique.',
+ act:m3,post:draw3,
+ gl:['Essaie au moins 4 filtres différents et observe leur courbe','Utilise la pipette pour comparer un pixel avant / après','Retrouve les 3 filtres mystères'],
+ goals:()=>[(A('tried3')||[]).length>=4,!!A('pip3'),(A('my3')||0)>=MYST.length],
+ hint:'Éclaircir : la courbe est décalée vers le haut (tout devient plus clair). Contraste : la pente est plus forte (clairs plus clairs, sombres plus sombres). Sans rouge : le ciel reste bleu mais le ballon change complètement.',
+ quiz:[{q:'Le négatif correspond à la fonction…',o:['f(x) = x + 255','f(x) = 255 − x','f(x) = 2x'],a:1,ex:'Un pixel noir (0) devient blanc (255) et inversement : la fonction est affine et décroissante.'},
+  {q:'Pour passer en niveaux de gris, on calcule…',o:['une moyenne pondérée des trois composantes','le maximum des trois composantes','on supprime le bleu'],a:0,ex:'G = 0,3R + 0,59V + 0,11B : le vert compte plus car l’œil y est plus sensible.'},
+  {q:'Le filtre miroir est…',o:['une fonction des couleurs','une symétrie axiale : il déplace les pixels sans changer leur couleur','une compression'],a:1,ex:'Le pixel de la colonne x prend la place de la colonne (largeur − 1 − x).'}],
+ note:['Un <b>filtre</b> est un algorithme : <b>pour chaque pixel</b>, il remplace (R, V, B) par un nouveau triplet.','Négatif : <b>(255 − R, 255 − V, 255 − B)</b>, fonction affine décroissante f(x) = 255 − x.','Niveaux de gris : <b>G = 0,3R + 0,59V + 0,11B</b> (moyenne pondérée), puis (G, G, G).','Noir et blanc (seuillage) : blanc si G > 128, noir sinon.']},
+{t:'Le régime des photos',goal:'Calculer le poids d’une image, la compresser en JPEG et jouer avec la profondeur de couleur.',
+ act:m4,post:()=>{draw4();draw4b()},
+ gl:['Calcule le poids de la photo sans compression','Réduis le poids d’au moins 95 % en JPEG','Descends à 10 % de qualité et observe le zoom','Compare avec le format PNG','Calcule le nombre de couleurs avec 2 bits par composante'],
+ goals:()=>[numOK('i4a'),!!A('j95'),!!A('jlow'),!!A('png4'),numOK('i4b')],
+ hint:'Poids = 480 × 320 × 3 octets. Pour la profondeur : 2 bits × 3 composantes = 6 bits par pixel, puis 2⁶.',
+ quiz:[{q:'La compression JPEG est…',o:['sans perte','avec perte : des détails sont supprimés','impossible sur une photo'],a:1,ex:'À faible qualité, on voit apparaître des blocs : les détails perdus ne reviennent jamais.'},
+  {q:'Le format PNG est…',o:['plus lourd que JPEG mais sans perte','plus léger que JPEG','un format de son'],a:0,ex:'PNG compresse sans perte : l’image est retrouvée à l’identique.'},
+  {q:'Une profondeur de 8 bits par pixel permet…',o:['8 couleurs','256 couleurs','16 millions de couleurs'],a:1,ex:'n bits → 2ⁿ couleurs : 2⁸ = 256.'}],
+ note:['<b>Poids</b> sans compression = <b>définition × profondeur</b> (en bits) ; 1 octet = 8 bits ; 1 Mo = 10⁶ octets.','<b>Profondeur de couleur</b> = nombre de bits par pixel : n bits → <b>2ⁿ couleurs</b>.','Compression <b>avec perte</b> (JPEG, léger) / <b>sans perte</b> (PNG). RAW = données brutes du capteur, très lourd.']},
+{t:'Enquête EXIF',goal:'Lire les métadonnées EXIF pour démasquer une photo truquée, puis protéger sa vie privée.',
+ act:m5,post:draw5,
+ gl:['Trouve la photo prise de nuit','Trouve la photo qui ne vient pas d’un smartphone','Situe la photo de la plage sur la carte','Démasque le monstre du lac','Nettoie les métadonnées de ton selfie avant de le publier'],
+ goals:()=>[A('q5a')==='p3',A('q5b')==='p4',A('q5c')==='Biarritz',A('q5d')==='logiciel',(A('s5')||0)>0],
+ hint:'La nuit : heure tardive, ISO élevé, temps de pose long. GPS 43°29′ N 1°33′ O : tout au sud-ouest, près de l’Espagne. Pour le monstre, lis la ligne « Logiciel ».',
+ quiz:[{q:'Les métadonnées EXIF sont…',o:['des informations sur la prise de vue enregistrées dans le fichier','des filtres de couleur','des pixels cachés'],a:0,ex:'Date, appareil, réglages, GPS… sont rangés dans le fichier photo.'},
+  {q:'Pourquoi un ISO élevé et un temps de pose long ?',o:['parce qu’il fait sombre','parce qu’il y a trop de lumière','pour compresser la photo'],a:0,ex:'Le capteur doit capter un maximum du peu de lumière disponible.'},
+  {q:'Un selfie publié avec ses coordonnées GPS peut…',o:['révéler l’adresse de ton domicile','rendre la photo floue','supprimer la photo'],a:0,ex:'D’où l’intérêt de supprimer la position avant de publier.'}],
+ note:['<b>Métadonnées EXIF</b> : date et heure, appareil, réglages (ISO, temps de pose), définition, <b>GPS</b>, logiciel.','Elles permettent d’<b>enquêter</b> sur une photo (lieu, date, retouche)…','… mais peuvent révéler <b>où je vis</b> : je supprime la position avant de publier.']},
+{t:'Dans la tête du smartphone',goal:'Découvrir les algorithmes qui construisent une photo : ordre des étapes, aide à la mise au point, HDR.',
+ act:m6,post:()=>{rOrd();draw6a();draw6b()},
+ gl:['Remets les 5 étapes dans l’ordre','Active le focus peaking et trouve la zone nette','Fusionne les photos en HDR','Explique à quoi sert le HDR'],
+ goals:()=>[(A('o6')||[]).join('')===GOOD6,A('z6')==='ballon',!!A('hdr'),A('h6')==='dyn'],
+ hint:'Avant d’appuyer : mise au point. Puis capture, RAW, traitements, et enfin JPEG. Le vert du focus peaking n’apparaît que là où l’image est nette.',
+ quiz:[{q:'La mise au point automatique intervient…',o:['avant la capture','après la compression','jamais sur un smartphone'],a:0,ex:'C’est un algorithme de prise de vue.'},
+  {q:'Le focus peaking colorie en vert les pixels…',o:['les plus clairs','où le contraste avec les voisins est fort','les plus verts'],a:1,ex:'Un fort contraste entre voisins = un bord net.'},
+  {q:'Une photo de smartphone est-elle une image « brute » de la réalité ?',o:['oui, toujours','non : de nombreux algorithmes la transforment','seulement la nuit'],a:1,ex:'Dématriçage, HDR, réduction du bruit, IA… la photo est calculée.'}],
+ note:['<b>Étapes</b> : algorithmes de prise de vue (mise au point, stabilisation) → capture par les photosites → <b>RAW</b> → algorithmes de traitement (dématriçage, couleurs, bruit) → compression <b>JPEG</b> + EXIF.','<b>Focus peaking</b> : pour chaque pixel, si le contraste avec ses voisins est fort, alors le colorier en vert.','<b>HDR</b> : fusion de plusieurs expositions pour garder les détails dans les zones claires et sombres.']}];
+
+/* =========================================================
+   BOSS — Le Conseil de l’Image
+   ========================================================= */
+const DOS=[
+{k:'A',t:'Une photo est-elle encore une preuve ?',d:'Quand on appuie sur le déclencheur, un smartphone fusionne souvent plusieurs images, éclaircit les visages et rend le ciel plus bleu. Certains zooms reconstruisent les détails grâce à l’IA, et quelques secondes suffisent pour ajouter un objet qui n’existait pas. Depuis 2025, certains smartphones ajoutent à chaque photo des « certificats de contenu » (norme C2PA) qui indiquent si l’image a été retouchée… mais, comme les EXIF, ils peuvent être supprimés.',
+ q:['Relève deux traitements automatiques faits par un smartphone.','En t’appuyant sur la mission 5, explique pourquoi les métadonnées peuvent aider à démasquer une image truquée, mais pas toujours.','Faudrait-il obliger à signaler toutes les images modifiées par IA ?'],c:v=>/(fusion|ia\b|intelligence|eclairc|ciel|zoom|plusieurs)/.test(v),kw:['metadonn','exif','c2pa','logiciel','algorithm','supprim','retouch']},
+{k:'B',t:'Le droit à l’image',d:'En France, chacun peut s’opposer à la diffusion de son image (article 9 du Code civil). Enregistrer ou diffuser sans son accord l’image d’une personne qui se trouve dans un lieu privé est puni d’un an d’emprisonnement et de 45 000 € d’amende (article 226-1 du Code pénal). Une fois publiée, une photo peut être copiée et repartagée à l’infini.',
+ q:['Relève la sanction prévue par la loi.','Pourquoi une photo publiée est-elle presque impossible à effacer ? (pense au fait qu’un fichier n’est qu’une suite de 0 et de 1)','Faut-il demander l’accord de chacun avant de publier une photo de groupe ?'],c:v=>/(45|un an|1 an|prison|amende)/.test(v),kw:['copie','copi','fichier','bit','octet','partag','diffus','reseau']},
+{k:'C',t:'Vie privée : ce que racontent tes photos',d:'Une photo de smartphone contient souvent sa position GPS à quelques mètres près, la date à la seconde près et le modèle du téléphone. Certains sites et certaines applications de messagerie conservent ces métadonnées quand on partage une photo.',
+ q:['Cite trois informations que peut contenir une photo.','En t’appuyant sur la mission 5, explique comment un inconnu pourrait utiliser ces informations.','Les téléphones devraient-ils désactiver la géolocalisation des photos par défaut ?'],c:v=>/(gps|position|date|heure|modele|telephone|appareil)/.test(v),kw:['exif','metadonn','gps','coordonn','localis','adresse','domicile']},
+{k:'D',t:'Environnement : le poids de nos photos',d:'Environ 2 000 milliards de photos ont été prises dans le monde en 2025, à plus de 90 % avec un smartphone. Une photo JPEG de smartphone pèse environ 3 Mo. Beaucoup sont sauvegardées automatiquement dans le « cloud », c’est-à-dire dans des centres de données allumés et refroidis jour et nuit.',
+ q:['Relève le nombre de photos prises en 2025.','Calcule l’ordre de grandeur du volume total (2 000 milliards × 3 Mo) et explique le rôle de la compression.','Faudrait-il trier et supprimer régulièrement ses photos ?'],c:v=>/(2 ?000|2000|milliard|10\^?12)/.test(v),kw:['compress','jpeg','octet','mo','poids','stock','serveur','centre','donnees']}];
+const STG=[['1. Constater','Je relève une information précise du dossier.',30],['2. Expliquer','Je fais le lien avec une notion des missions (au moins un mot du cours).',40],['3. Mon avis','« Je pense que… car… »',50],['4. Contre-argument','« On pourrait me répondre que… »',30]];
+function crit(){const d=DOS.find(x=>x.k===A('bd'));if(!d)return[0,0,0,0];const v=[0,1,2,3].map(i=>norm(A('bq'+i)));
+ return [v[0].length>=6&&d.c(v[0]),v[1].length>=30&&d.kw.some(k=>v[1].includes(k)),v[2].length>=30&&/\b(car|parce que|puisque|donc)\b/.test(v[2]),v[3].length>=25&&/(mais|cependant|pourtant|toutefois|on pourrait|certains|d'autres|d’autres)/.test(v[3])]}
+function renderCrit(){const c=crit(),el=$('crit');if(el)el.innerHTML=STG.map((s,i)=>`<span class="${c[i]?'y':''}">${c[i]?'✓':'○'} ${s[0]} (+${s[2]} XP)</span>`).join('')}
+
+/* =========================================================
+   VUES
+   ========================================================= */
+function hud(){const x=xp(),li=lvlOf(x),nx=LV[li+1],b0=LV[li][0],pct=nx?((x-b0)/(nx[0]-b0))*100:100;
+ $('hud').innerHTML=`<div class="who">${esc(A('names')||'Agence WebRescue')}<small>Niv. ${li+1} · ${LV[li][1]}</small></div>
+ <div class="xp"><div class="row"><span>${x} XP</span><span>${nx?`prochain niveau : ${nx[0]} XP`:'niveau maximum !'}</span></div><div class="xpbar" role="progressbar" aria-valuenow="${x}" aria-valuemin="0" aria-valuemax="800"><i style="width:${Math.min(100,pct)}%"></i></div></div>
+ <div class="jk" title="Jokers restants">Jokers : ${'◆'.repeat(Math.max(0,2-sum(S.jok)))}${'◇'.repeat(sum(S.jok))}</div>
+ <div class="pw" aria-label="Mot de passe">${[...PW].map((c,i)=>`<span class="${S.done[i]?'on':''}">${S.done[i]?c:'?'}</span>`).join('')}</div>`;
+ if(li>S.lvl){S.lvl=li;save();setTimeout(()=>toast(`Niveau ${li+1} débloqué : ${LV[li][1]} !`),900)}}
+function vHome(){return `<div class="card"><span class="tag">2nde SNT · Chapitre 5 · La photographie numérique</span><h1>Opération Pixel</h1>
+ <p><b>Nouvelle affaire pour l’agence WebRescue.</b> L’album photo du voyage de classe a été verrouillé et une photo truquée circule au lycée. Pour rouvrir l’album, il faut un <b>mot de passe de 6 lettres</b>. Chaque mission réussie vous donne une lettre. Les 6 lettres trouvées, vous affrontez le <b>Conseil de l’Image</b>.</p></div>
+ <div class="card"><h3>Chaque mission se joue en 3 temps</h3>
+ <div class="phases"><div>① Découvrir<small>Manipule, teste, trompe-toi : c’est fait pour !</small></div><div>② Comprendre<small>Quelques questions pour vérifier</small></div><div>③ Noter<small>Tu complètes ta feuille</small></div></div>
+ <ul class="memo"><li>Activité réussie : <b>+50 XP</b>. Questions réussies : <b>+50 XP</b> et tu passes à la prise de notes. Mission validée : <b>une lettre</b> du mot de passe.</li>
+ <li>En binôme. Fais les missions dans l’ordre, de 1 à 6. Une calculatrice peut servir !</li>
+ <li>Bloqués ? Vous avez <b>2 jokers</b> pour toute la séance : un joker affiche un indice (<b>−20 XP</b>).</li>
+ <li><b>Mode furtif :</b> on chuchote. Si la classe reste calme, le prof donne un code bonus : <b>+50 XP</b>.</li></ul></div>
+ <div class="card"><label for="nm"><h3>Vos prénoms</h3></label><input id="nm" type="text" data-k="names" placeholder="Ex. : Inès & Lucas" value="${esc(A('names')||'')}" autocomplete="off"><button class="go" data-go="map">${sum(S.done)||sum(S.act)?'Reprendre la mission':'Commencer la mission'} →</button></div>`}
+function vMap(){return `<div><h2>Tableau des missions</h2><p class="lead">Ordre conseillé : de 1 à 6. Chaque mission rapporte une lettre du mot de passe.</p></div>
+ <div class="grid">${M.map((m,i)=>`<button class="mcard${S.done[i]?' done':''}" data-go="m${i}"><span class="tag">Mission ${i+1}</span><b>${m.t}</b><span class="st">${S.done[i]?`Validée ✓ · lettre ${PW[i]}`:S.quiz[i]?'Reste : noter sur ta feuille':S.act[i]?'Reste : les questions':'À faire'}</span></button>`).join('')}
+ <button class="mcard boss" data-go="boss"><span class="tag">Boss final</span><b>Le Conseil de l’Image</b><span class="st">${S.bossDone?`Terminé · ${S.boss} XP`:S.unl?'Débloqué':sum(S.done)===6?'Entre le mot de passe !':'Verrouillé'}</span></button></div>
+ <div class="actions"><button data-go="home">← Accueil</button><button data-go="end">Mon rapport de mission</button></div>`}
+function phases(i){const st=[S.act[i],S.quiz[i],S.done[i]],now=st.indexOf(0);return `<div class="phases">${['① Découvrir','② Comprendre','③ Noter'].map((n,j)=>`<div class="${st[j]?'ok':j===now?'now':''}">${st[j]?'✓ ':''}${n}<small>${['Manipule et teste','Questions de fin de mission','Sur ta feuille de notes'][j]}</small></div>`).join('')}</div>`}
+function goalsHtml(i){const g=M[i].goals();return M[i].gl.map((l,j)=>`<li class="${g[j]?'ok':''}"><b>${g[j]?'✓':j+1}</b><span>${esc(l)}</span></li>`).join('')}
+function quizHtml(i){const m=M[i];if(!S.act[i])return `<div class="card locked"><h3>② Comprendre</h3><p class="lead">Termine d’abord tous les objectifs de l’activité pour débloquer les questions.</p></div>`;
+ return `<div class="card"><span class="tag">② Comprendre</span><h3>Questions de fin de mission</h3>${m.quiz.map((q,j)=>{const a=A(`q${i}_${j}`);const ok=a!=null&&+a===q.a;
+ return `<div class="q"><p>${q.q}</p><div class="chips">${q.o.map((o,k)=>`<button type="button" class="chip${a!=null&&+a===k?(ok?' ok':' no'):''}" data-act="qa" data-i="${i}" data-j="${j}" data-o="${k}" ${ok?'disabled':''}>${o}</button>`).join('')}</div>${a!=null?`<div class="qex ${ok?'ok':'no'}">${ok?'✓ '+q.ex:'Pas tout à fait… réessaie.'}</div>`:''}</div>`}).join('')}</div>`}
+function noteHtml(i){const m=M[i];if(!S.quiz[i])return `<div class="card locked"><h3>③ Noter</h3><p class="lead">Réponds juste aux questions pour débloquer la prise de notes.</p></div>`;
+ return `<div class="card notecard"><span class="tag">③ Noter</span><h3>Sur ta feuille, note l’essentiel</h3><ul class="memo">${m.note.map(n=>`<li>${n}</li>`).join('')}</ul>
+ ${S.done[i]?`<div class="fb ok">Mission validée ✓ — lettre <b>${PW[i]}</b> débloquée.</div>`:`<label class="check"><input type="checkbox" data-act="noted" data-i="${i}" ${S.noted[i]?'checked':''}> C’est noté sur ma feuille</label><div><button class="main" data-act="finish" data-i="${i}" ${S.noted[i]?'':'disabled'}>Valider la mission</button></div>`}</div>`}
+function jokerHtml(i){return S.jok[i]?`<div class="hint"><b>Joker :</b> ${esc(M[i].hint)}</div>`:S.act[i]?'':`<div><button data-act="joker" data-i="${i}" ${sum(S.jok)>=2?'disabled':''}>Bloqués ? Utiliser un joker (−20 XP)</button></div>`}
+function vMission(i){const m=M[i];return `<div><span class="tag">Mission ${i+1} sur 6</span><h2>${m.t}</h2><p class="lead">${m.goal}</p></div>
+ <div id="ph">${phases(i)}</div>
+ <div class="card"><span class="tag">① Découvrir</span><h3>Tes objectifs</h3><ul class="tasks" id="goals">${goalsHtml(i)}</ul><div id="jkz">${jokerHtml(i)}</div></div>
+ ${m.act()}
+ <div id="qn">${quizHtml(i)}${noteHtml(i)}</div>
+ <div class="actions"><button data-go="map">← Missions</button>${i<5?`<button class="go" data-go="m${i+1}">Mission ${i+2} →</button>`:`<button class="go" data-go="boss">Boss final →</button>`}</div>`}
+function updGoals(i){if(cur()!==i||!$('goals'))return;$('goals').innerHTML=goalsHtml(i);
+ if(!S.act[i]&&M[i].goals().every(Boolean)){S.act[i]=1;save();hud();toast('Activité réussie : +50 XP ! Passe aux questions.');$('qn').innerHTML=quizHtml(i)+noteHtml(i);$('ph').innerHTML=phases(i);$('jkz').innerHTML=jokerHtml(i)}}
+function vBoss(){if(!S.unl)return `<div><span class="tag">Boss final</span><h2>Le Conseil de l’Image</h2></div>
+ <div class="card"><p>Entre le <b>mot de passe de l’album</b> (les 6 lettres des missions, dans l’ordre), ou le code donné par le prof.</p>
+ <input type="text" id="pwin" autocomplete="off" autocapitalize="characters" placeholder="Mot de passe" aria-label="Mot de passe"><button class="main" data-act="unlock">Déverrouiller</button><div id="fbu"></div></div>
+ <div class="actions"><button data-go="map">← Missions</button></div>`;
+ const d=DOS.find(x=>x.k===A('bd'));
+ return `<div><span class="tag">Boss final</span><h2>Le Conseil de l’Image</h2><p class="lead">L’album est rouvert ! Avant de le publier sur le site du lycée, le Conseil veut savoir si tu sais réfléchir aux conséquences de la photo numérique. Choisis un dossier (ou celui que le prof t’attribue).</p></div>
+ <div class="card">${chips('bd',DOS.map(x=>[x.k,`${x.k} · ${x.t}`]))}</div>
+ ${d?`<div class="card"><h3>Dossier ${d.k} · ${d.t}</h3><div class="doc"><p>${esc(d.d)}</p><ol class="memo">${d.q.map(q=>`<li>${esc(q)}</li>`).join('')}</ol></div>
+ ${STG.map((s,i)=>`<div class="q"><p>${s[0]} <span class="lead">· ${s[1]}</span></p>${txt('bq'+i,i===2?'Je pense que… car…':i===3?'On pourrait me répondre que…':'…',3)}</div>`).join('')}
+ <div class="crit" id="crit"></div>
+ <div class="actions"><button class="main" data-act="boss">Présenter au Conseil</button></div>${S.bossDone?`<div class="fb ok">Le Conseil t’accorde ${S.boss} XP sur 150. Tu peux encore améliorer tes réponses.</div>`:''}</div>`:''}
+ <div class="actions"><button data-go="map">← Missions</button><button class="go" data-go="end">Mon rapport de mission →</button></div>`}
+function vEnd(){const x=xp(),li=lvlOf(x);
+ const b=[[sum(S.jok)===0&&sum(S.done)>0,'Zéro joker'],[sum(S.act)===6,'Explorateur·rice : 6 activités'],[S.unl&&sum(S.done)===6,'Mot de passe trouvé'],[crit()[3]&&S.bossDone,'Argument + contre-argument']];
+ return `<div class="card"><span class="tag">Rapport de mission · ${esc(A('names')||'')}</span><div class="bigxp">${x} XP</div><h2>Niveau ${li+1} · ${LV[li][1]}</h2>
+ <p>Missions validées : ${sum(S.done)}/6 · Jokers utilisés : ${sum(S.jok)} · Boss : ${S.boss}/150</p>
+ <div class="badges">${b.map(([o,n])=>`<span class="badge ${o?'on':''}">${o?'✓':'○'} ${n}</span>`).join('')}</div></div>
+ <div class="card"><h3>Bonus de classe</h3><p class="lead">Si la classe est restée en mode furtif, le prof donne un code.</p>${S.bonus?'<div class="fb ok">Bonus de classe : +50 XP</div>':`<input type="text" id="bonin" autocomplete="off" autocapitalize="characters" placeholder="Code bonus" aria-label="Code bonus"><button data-act="bonus">Valider le code</button><div id="fbb"></div>`}</div>
+ <div class="card notecard"><h3>Tout ce que tu dois avoir sur ta feuille</h3><ol class="memo">${M.flatMap(m=>m.note).map(n=>`<li>${n}</li>`).join('')}</ol></div>
+ <div class="actions"><button data-go="map">← Missions</button><button data-go="boss">Boss final</button></div>`}
+function render(){hud();const v=S.view,app=$('app');
+ app.innerHTML=v==='home'?vHome():v==='map'?vMap():v==='boss'?vBoss():v==='end'?vEnd():vMission(+v.slice(1));
+ const i=cur();if(i>=0){const p=M[i].post;p&&p();updGoals(i)}if(v==='boss')renderCrit();
+ app.insertAdjacentHTML('beforeend',`<div class="foot"><button data-act="reset">Réinitialiser la tablette</button></div>`)}
+function go(v){S.view=v;save();render();window.scrollTo({top:0})}
+
+/* =========================================================
+   ÉVÉNEMENTS
+   ========================================================= */
+const app=$('app');
+function canvasXY(e,cv){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*cv.width,(e.clientY-r.top)/r.height*cv.height]}
+app.addEventListener('click',e=>{
+ const cv=e.target.closest('canvas');
+ if(cv&&cv.id==='c1'){const [X,Y]=canvasXY(e,cv),k=480/(240/Z1.z),px=Math.min(239,Math.floor(Z1.sx+X/k)),py=Math.min(159,Math.floor(Z1.sy+Y/k)),src=Z1.bayer?BAY:base(),j=(py*240+px)*4,d=src.data;
+  $('pix1').innerHTML=`Pixel (${px}, ${py})<br><span class="sw" style="background:rgb(${d[j]},${d[j+1]},${d[j+2]})"></span> R=${d[j]} V=${d[j+1]} B=${d[j+2]}${Z1.bayer?'<br><small>Le capteur ne mesure ici qu’une couleur !</small>':''}`;
+  if(Z1.z>=12&&!A('pick1')){S.ans.pick1=1;save();updGoals(0)}Z1.cx=px;Z1.cy=py;draw1();return}
+ if(cv&&cv.id==='c3'){const [X,Y]=canvasXY(e,cv),px=Math.floor(X),py=Math.floor(Y),j=(py*240+px)*4,d=base().data,k=A('f3')||'orig',o=applyF(k,base()).data;
+  $('pix3').innerHTML=`Pixel (${px}, ${py}) · avant <span class="sw" style="background:rgb(${d[j]},${d[j+1]},${d[j+2]})"></span> (${d[j]}, ${d[j+1]}, ${d[j+2]}) → après <span class="sw" style="background:rgb(${o[j]},${o[j+1]},${o[j+2]})"></span> (${o[j]}, ${o[j+1]}, ${o[j+2]})`;
+  if(k!=='orig'&&!A('pip3')){S.ans.pip3=1;save();updGoals(2)}return}
+ const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+ const c=e.target.closest('.chips[data-chip] .chip');if(c){const grp=c.parentElement,k=grp.dataset.chip;S.ans[k]=c.dataset.v;grp.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b===c));save();
+  if(k==='bd')render();else if(k==='z6'||k==='h6'){const y=scrollY;render();scrollTo(0,y)}return}
+ const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,i=+b.dataset.i;
+ const T={
+  joker(){if(sum(S.jok)<2&&!S.jok[i]){S.jok[i]=1;save();hud();$('jkz').innerHTML=jokerHtml(i);toast('Joker utilisé : −20 XP')}},
+  qa(){const j=+b.dataset.j,o=+b.dataset.o;S.ans[`q${i}_${j}`]=o;save();
+   if(!S.quiz[i]&&M[i].quiz.every((q,jj)=>A(`q${i}_${jj}`)===q.a)){S.quiz[i]=1;save();hud();toast('Questions réussies : +50 XP ! Note l’essentiel sur ta feuille.')}
+   $('qn').innerHTML=quizHtml(i)+noteHtml(i);$('ph').innerHTML=phases(i)},
+  noted(){S.noted[i]=b.checked?1:0;save();const f=document.querySelector('[data-act=finish]');if(f)f.disabled=!b.checked},
+  finish(){if(!S.noted[i]||!S.quiz[i])return;S.done[i]=1;save();hud();toast(`Mission validée : lettre ${PW[i]} débloquée !`);$('qn').innerHTML=quizHtml(i)+noteHtml(i);$('ph').innerHTML=phases(i);if(sum(S.done)===6)setTimeout(()=>toast('Les 6 lettres sont trouvées : direction le Boss final !'),3000)},
+  chk(){const k=b.dataset.q,inp=$(k);S.ans[k]=inp.value;save();$('f_'+k).innerHTML=fbNum(k);updGoals(cur())},
+  bayer(){Z1.bayer=!Z1.bayer;b.textContent=Z1.bayer?'Revenir à l’image finale':'Voir ce que mesure le capteur';if(Z1.bayer&&!A('bay1')){S.ans.bay1=1;save()}draw1();updGoals(0)},
+  bit(){const B=bits(),r=+b.dataset.r,cc=+b.dataset.c;B[r][cc]=B[r][cc]?0:1;save();
+   const k=A('t2')||0;if(k<T2.length){const v=B.map(valOf),t=T2[k];if(v[0]===t[0]&&v[1]===t[1]&&v[2]===t[2]){S.ans.t2=k+1;save();toast(k+1<T2.length?`${t[3]} : réussi ! Couleur suivante`:'Les 4 couleurs sont fabriquées !')}}r2()},
+  bitreset(){S.ans.bits=null;bits();save();r2()},
+  f3(){const k=b.dataset.f;S.ans.f3=k;const t=A('tried3')||[];if(k!=='orig'&&!t.includes(k))S.ans.tried3=[...t,k];save();document.querySelectorAll('[data-act=f3]').forEach(x=>x.classList.toggle('on',x===b));draw3();updGoals(2)},
+  myst(){const m=A('my3')||0;if(b.dataset.f===MYST[m]){S.ans.my3=m+1;save();toast('Bien vu !');const y=scrollY;render();scrollTo(0,y)}else{b.classList.add('no');$('fm3').innerHTML='<div class="fb err">Non. Applique ce filtre en haut et compare les deux images.</div>'}},
+  png(){let u='';try{u=big().toDataURL('image/png')}catch(e){}if(!u)return;$('png4').textContent=`PNG : ${(b64size(u)/1000).toFixed(1)} ko (sans perte, l’image est identique à l’original)`;if(!A('png4')){S.ans.png4=1;save();updGoals(3)}},
+  p5(){S.ans.p5=b.dataset.p;save();document.querySelectorAll('.ph').forEach(x=>x.classList.toggle('on',x===b));$('exif5').innerHTML=exifHtml()},
+  q5(){S.ans[b.dataset.k]=b.dataset.v;save();$('q5').innerHTML=q5Html();updGoals(4)},
+  city(){S.ans.q5c=b.dataset.c;save();const y=scrollY;render();scrollTo(0,y)},
+  self(){S.ans.s5=+b.dataset.v;save();$('self').innerHTML=selfHtml();draw5();updGoals(4)},
+  ord(){const id=b.dataset.id,o=A('o6')||[];S.ans.o6=o.includes(id)?o.filter(x=>x!==id):[...o,id];save();rOrd();updGoals(5)},
+  pk6(){S.ans.pk6=b.checked?1:0;save();draw6a()},
+  hdr(){S.ans.hdr=1;save();draw6b();updGoals(5);toast('Fusion HDR terminée')},
+  unlock(){const v=($('pwin').value||'').trim().toUpperCase();if(v===PW||v===BOSS_CODE){S.unl=1;save();render();toast('Album déverrouillé !')}else $('fbu').innerHTML='<div class="fb err">Accès refusé. Vérifie les lettres dans le bandeau du haut.</div>'},
+  boss(){const c=crit(),pts=c.reduce((s,ok,j)=>s+(ok?STG[j][2]:0),0);S.boss=Math.max(S.boss,pts);S.bossDone=1;save();render();toast(`Le Conseil t’accorde ${pts} XP`)},
+  bonus(){if(($('bonin').value||'').trim().toUpperCase()===BONUS_CODE){S.bonus=1;save();render();toast('Bonus de classe : +50 XP')}else $('fbb').innerHTML='<div class="fb err">Code incorrect.</div>'},
+  reset(){$('modal').innerHTML=`<div class="modal"><div class="card"><h3>Tout effacer ?</h3><p>L’XP, les lettres et toutes les réponses de cette tablette seront perdues.</p><div class="actions"><button data-m="no">Annuler</button><button class="main" data-m="yes">Tout effacer</button></div></div></div>`}};
+ if(T[a])T[a]()});
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('num')){const b=document.querySelector(`[data-act=chk][data-q="${e.target.id}"]`);if(b)b.click()}});
+$('modal').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;if(b.dataset.m==='yes'){S=blank();save();render()}$('modal').innerHTML=''});
+let q4t;
+app.addEventListener('input',e=>{const el=e.target;
+ if(el.dataset.z1){Z1.z=+el.value;draw1();return}
+ if(el.dataset.q4){S.ans.q4=+el.value;save();el.nextElementSibling.textContent=Math.round(el.value*100)+' %';clearTimeout(q4t);q4t=setTimeout(draw4,60);return}
+ if(el.dataset.d4){S.ans.d4=+el.value;save();el.nextElementSibling.textContent=el.value;draw4b();return}
+ if(el.dataset.t6){S.ans.t6=+el.value;save();el.nextElementSibling.textContent=el.value;draw6a();return}
+ const k=el.dataset&&el.dataset.k;if(!k)return;S.ans[k]=el.value;save();
+ if(k.startsWith('bq'))renderCrit();else if(k==='names')hud()});
+render();
+}
+</script>
+</body>
+</html>
